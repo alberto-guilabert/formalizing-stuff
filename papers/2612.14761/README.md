@@ -4,6 +4,43 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 
 **Partial formalization.** Lean derives B1–B3 and the Caldeira–Leggett reduction in a supplied homogeneous spin chart and in compatible localized charts almost everywhere. The remaining task is to construct these charts and discharge the field and limit hypotheses from P1–P9 and M1–M9. The original implication is open.
 
+## Formalization progress
+
+**Estimated roadmap progress: 60%**
+
+`████████████░░░░░░░░` **60 / 100**
+
+| Scope | Progress |
+| --- | --- |
+| Finite-sector core (canonical reduction and classical Langevin law, with explicit hypotheses) | `████████████████████` 2/2 checked |
+| Overall formalization roadmap (weighted milestone score) | `████████████░░░░░░░░` 60% |
+| End-to-end implications from the original hypotheses (Section 1) | `░░░░░░░░░░░░░░░░░░░░` 0/5 closed |
+
+43 gravity modules · 972 declarations audited · 6,788 Lake build jobs passed · no proof placeholders or custom axioms in the audited declarations. Final kernel replay remains pending confirmation (see Section 4).
+
+<details>
+<summary>How the progress estimate is calculated</summary>
+
+This is a transparent **roadmap indicator, not a percentage of the paper proved** or an estimate of the remaining effort. Ten equally weighted milestones are scored as 0 (no checked substantive result), 0.5 (checked partial or conditional result with unresolved links within that milestone), or 1 (the explicitly scoped milestone is checked). The two finite-sector milestones are deliberately scoped to their stated hypotheses, not the full field theory.
+
+| Milestone | Score | Scope or remaining gap |
+| --- | ---: | --- |
+| Local ADM and Hessian | 0.5 | Pointwise result checked; regulated field action and limits open |
+| Homogeneous reduction | 0.5 | Supplied frames; physical chart and symmetry identification open |
+| Localized reduction | 0.5 | Compatible charts a.e.; field-level analytic interface open |
+| Poisson-gauge auxiliary regularity | 0.5 | Longitudinal criterion checked; zero-mode and chart identification open |
+| Finite-sector canonical CL reduction | 1 | Checked under P9 and B1–B3 |
+| Finite-sector classical GLE | 1 | Checked under P9 and B1–B4 for admissible trajectories |
+| Vacuum matching and homogeneous cancellation | 0.5 | Conditional results; matching prescription and static covariance inputs |
+| Continuum reconstruction | 0.5 | Weak reconstruction checked under integrability and smearing inputs |
+| Reduced quantization and quantum GLE | 0.5 | Conditional finite-bath results; field constraints and representation open |
+| Thermal correlations and measurement limit | 0.5 | Conditional moments and weak convergence; state and spectral inputs open |
+| **Total** | **6/10** | **60% illustrative roadmap score** |
+
+The end-to-end count remains 0/5 because none of the five target implications in Section 1 has yet been proved directly from its full original premise set. Progress on conditional components must not be confused with closure of those implications.
+
+</details>
+
 ## 1. Logical target
 
 ### Physical hypotheses ($\mathcal H_P$)
@@ -60,6 +97,58 @@ $$
 None of these end-to-end implications is fully established yet. Whether further hypotheses are necessary is part of the verification problem.
 
 ## 2. Current proof status
+
+### Proof dependency map
+
+```mermaid
+flowchart TD
+    H["Original hypotheses: H_P and H_M (P1–P9, M1–M9)"]
+    A["Local ADM second variation (30) and Hessian blocks (87)"]
+    HI["Homogeneous inputs: covering spin frames, canonical bath, off-shell action symmetry and (26)"]
+    LI["Localized inputs: compatible charts, auxiliary inverse, real Schwartz fields, fixed-velocity branches, cell-limit derivatives, Fourier identities and static symmetry"]
+    RI["Longitudinal regularity inputs: polynomial symbol, homogeneous spin-2 covariance and injectivity"]
+    AR["Longitudinal splitting and a.e. auxiliary-block invertibility"]
+    HC["Homogeneous reduction in a supplied spin chart"]
+    LC["Localized reduction in every compatible chart, a.e."]
+    B["B1–B3 in the supplied sector: quadratic Hamiltonian, parity and fixed-geometry stability"]
+    C["Canonical Caldeira–Leggett Hamiltonian (105–107)"]
+    D["B4: projected Hamiltonian solution and canonical two-form"]
+    L["Classical generalized Langevin equation (111–112)"]
+    M["Vacuum matching and homogeneous cancellation (108–109)"]
+    F["Weak continuum reconstruction (115–120)"]
+    Q["Reduced quantization and finite-bath quantum GLE (131–140)"]
+    T["Thermal force correlations (143)"]
+    V["Infinite-volume measurement limit (149)"]
+
+    H -.->|Instantiate regulated field action and boundary limits| A
+    A -.->|Construct physical frames and symmetry tests| HI
+    A -.->|Construct charts and discharge analytic interface| LI
+    A -.->|Identify zero mode and derive covariance and injectivity from P9| RI
+    RI -->|SpatialMomentum.regular_of_covariance| AR
+    AR -.->|Identify with chart auxiliary block| LI
+    HI -->|Frame.homogeneous_reduction| HC
+    LI -->|LocalModel.reduction and auxiliary elimination| LC
+    HC --> B
+    LC --> B
+    B -->|P9| C
+    C -->|With B4| L
+    H -.->|Derive projected solutions and constraints| D
+    D -->|Frame.Connected.dynamics with CL reduction| L
+    C -.->|A1 and static covariance| M
+    L -.->|Smeared equation and integrability| F
+    C -.->|A2, constraint inverse and operator domains| Q
+    Q -.->|A3 and oscillator moments| T
+    Q -.->|A4 and spectral-law hypotheses| V
+
+    classDef checked stroke:#2da44e,stroke-width:2px;
+    classDef pending stroke:#bf8700,stroke-width:2px,stroke-dasharray:5 3;
+    class A,AR,HC,LC,B,C,L checked;
+    class H,HI,LI,RI,D,M,F,Q,T,V pending;
+```
+
+**Legend.** Solid arrows are checked implications under the displayed inputs; dashed arrows mark unresolved field-to-sector derivations or additional inputs needed for downstream conditional results. Green nodes denote checked results under their hypotheses, not unconditional consequences of the original field theory. Amber nodes mark outstanding inputs or results with unresolved links. The homogeneous and localized paths give sector results in their respective settings; they do not by themselves establish existence or measurable selection of the physical charts. In particular, P9 concerns the retained kinetic block, and its connection to the longitudinal auxiliary block is not yet established. Incoming prerequisites are joint where the theorem requires both (for example, the CL reduction and B4 for the Langevin law).
+
+### Detailed dependency table
 
 | Starting data | Verified conclusion | Remaining derivation |
 | --- | --- | --- |
