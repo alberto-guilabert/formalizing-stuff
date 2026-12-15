@@ -29,20 +29,17 @@ postulate is installed as a Lean axiom.
   `no_mixing` takes the zero projection of the other component as an input.
   Integrability of the Haar averages and the stated invariance properties
   of the measure are required. The bilinear form may be degenerate.
-* **Sector dynamics.** In a real sector, K denotes the corrected inverse
-  mass and V the corrected metric Hessian before static elimination.
-  Hessian blocks are symmetric, K is invertible and D projects onto the
-  canonical coordinates. Symmetric representatives lose no quadratic
-  energy. No positivity of K is required. The finite theorem assumes (90)
-  and off-shell invariance for independent sector variables. The choice
-  of matched coefficients (108) is a prescription. Cancellation (109)
-  uses spatial covariance independently of that choice.
-* **Dynamics of solutions.** `MotionAt` assumes the canonical variational
-  equation, derivatives along the integration segment and integrability
-  of the projected memory integrands. At the observation time it uses a
-  neighbourhood for differentiating the velocity equation. Endpoints
-  without extensions would need one-sided derivatives. The conclusion
-  applies to existing trajectories, without asserting well-posedness.
+* **Sector dynamics.** The finite theorem takes symmetric matrices,
+  parity and stability. The upstream theorems below compute the matrices
+  and discharge these conditions for supplied charts. P9 permits an
+  indefinite kinetic form. Vacuum matching (108) remains a prescription.
+  The cancellation in (109) uses static covariance separately.
+* **Dynamics of solutions.** `Solution.motion` constructs `MotionAt` from
+  the linearized Hamiltonian variational equation in the ambient space,
+  the canonical two-form in the chart, and time derivatives through
+  second order for the metric and first order for the other coordinates.
+  An open neighbourhood of the observation time is used. Endpoints without
+  extensions would require one-sided derivatives.
 * **Quantization.** `Dirac.Data` requires a second-class constraint family
   with an invertible bracket between the chosen spaces of constraint tests
   and loads. `exchange_generators` assumes the two Weyl lines preserve a
@@ -51,21 +48,169 @@ postulate is installed as a Lean axiom.
   the characteristic-function interpretation of the spectral measures.
   The volume limit holds for fixed states, times and observables.
 
+## Which implications have been checked
+
+The two routes below construct `Frame.Connected`. Neither route supplies
+a formal model of all P and M hypotheses. Their inputs are proof
+obligations for the ADM field theory.
+
+### Homogeneous sector
+
+1. `ADM` gives the four smooth constraint densities, multiplier
+   projections and canonical jet map. `ADM.quadratic` derives the
+   pointwise integrand (30) on straight variations. `Variation.along`
+   retains the first derivative times acceleration for curved families.
+   `ADM.stationarity` derives (25) for the volume-scaled homogeneous
+   density at zero metric velocity from P7, the background equation and
+   momentum invertibility.
+2. `AffineSymmetry.signed` uses (35) restricted to affine canonical
+   histories on an interval of positive length. Subtracting paths with
+   the same velocity removes the term depending on time. This requires
+   exact action invariance across different endpoint data. Invariance
+   only modulo endpoint terms would not give the signed one-form law.
+   `Frame.time_point` permits four unknown bath submatrices and
+   derives the point involution once the bath subspace is preserved.
+   `Exchange.exists_of_involution` uses an invariant inner product
+   to implement (90) without assuming orthogonality of the coordinates.
+3. `MomentumFrames.full` uses the character projections and P9 on
+   each covering frame. `Variation.solve_velocity` applies the inverse
+   function theorem on the **full** finite momentum space.
+   `Variation.fixed_second` computes the constrained derivative from
+   a critical tangent. `Frame.spin_stable` tests that tangent against
+   all momentum directions by self-adjointness of the projection.
+4. `Frame.homogeneous_reduction` combines these results. Its homogeneous
+   interpretation of (26) tests the normalized energy of every local
+   $C^1$ fixed-velocity branch through the background, using $H_V=V H$.
+   Establish this identification for the regulated action and its
+   admissible paths. The theorem constructs a branch, so the positivity
+   condition cannot hold vacuously by lack of paths.
+
+### Localized sector
+
+1. `LocalModel.P8` is the unscaled positive limit for the regulated
+   energy along a supplied gravitational momentum branch. The separate
+   `LocalModel.Analysis` interface asks for the differentiable branch,
+   the limiting first variation, zero momentum derivative, the limit
+   of the second derivatives along the branch and a mixed Hessian
+   formula in paired Fourier coordinates. These must be proved for the
+   actual field theory. No infinite-dimensional inverse function theorem
+   is assumed to follow from P9.
+2. `RealPacket.realize_spec` gives a right inverse on Schwartz
+   amplitudes supported in an open domain disjoint from its reflection.
+   The proof constructs the conjugate packet, proves the inverse is
+   real and recovers the two coordinates with the factor $\sqrt{2}$.
+   `StaticSymmetry.pointwise` obtains the paired pointwise identity
+   from the integrated test on the entire space of real Schwartz fields.
+3. `LocalModel.transfer` uses the velocity equation to replace the
+   derivative of the true nonlinear branch by any compatible momentum
+   test. For unprojected polynomial insertions $P,Z$ and local Hessian
+   $G$, set $K=P^TGP$ and $R=P^TGZ$. The polynomial lift
+   $W=(\det K) Z-P\,\mathrm{adj}(K)R$ satisfies $P^TGW=0$.
+   `JetSymbol.packets` realizes both components with compact support.
+   `JetSymbol.compare` proves that $W^TGW$ tests the fixed-velocity
+   energy multiplied by $(\det K)^2$. The polynomial zero-set theorem
+   then gives strict positivity for every nonzero environmental direction
+   at almost every retained wavevector. This route bypasses the rational
+   factorization input to the earlier `localized_reduction` theorem.
+4. `LocalModel.reduction` applies that result to each compatible
+   `Chart`. This still needs the actual jet insertions, the projection
+   identities, a compatible stationary gauge slice, the metric and
+   environmental transformation laws, and the static Fourier integral
+   test. Existence of a chart does not follow from its definition.
+   The conditional result is simultaneous over charts of the indicated
+   type, with no claim of measurable selection.
+
+### Scope of the intermediate hypotheses
+
+* `Spin.invariant` is a static identity along lines in the ambient
+  coordinate space. For a density invariant only up to a divergence,
+  prove the identity for the integrated form or choose an equivalent
+  quadratic representative. A pointwise nonlinear identity on
+  independent jets does not follow merely from an action identity.
+* `Chart.kinetic` is the retained P9 test. `Chart.auxiliaryK` and
+  the nonzero determinant polynomial in `LocalModel.reduction` refer
+  to different spaces. The longitudinal argument below and
+  `polynomial_det_ne_zero` give sufficient conditions. Identifying
+  the actual matrices is still required.
+* `LocalModel.P8` quantifies over the original real Schwartz
+  environmental directions. The field model must show that they are
+  admissible at fixed geometry. If the allowed domain is smaller, it
+  is necessary to establish at least the admissibility of the constructed
+  tests. The full amount of regularity in `Analysis` has not been deduced
+  from M1–M9.
+* `Solution.law` tests the ambient linearized equation against all
+  variations. For a projected trajectory one must use decoupling and
+  the inherited constraints to justify that equation. The result does
+  not infer existence of a solution by treating it as part of P1–P9.
+
 ## Missing links specific to this paper
 
 | Location | What remains to be proved or constructed |
 | --- | --- |
-| §§I–III, (1)–(31) | The introductory CL model supplies context. The full nonlinear ADM field space, admissible variations, functional derivatives and regulated action have yet to be encoded. Derive stationarity (25), the on-shell first variation (28) and the quadratic densities (29)–(31) with boundary and temporal endpoint terms. |
+| §§I–III, (1)–(31) | Instantiate the pointwise density with the fields and spatial derivatives, including the metric and environmental canonical potential. Construct the regulated action, derive the first-variation and boundary limits (28)–(31) including temporal endpoints, and justify the homogeneous volume scaling and localized differentiations. |
 | §IV.B, Appendix A | Instantiate the finite monomial expansion with those densities. Prove that the spatial jet integrals used in `JetAverage` vanish by integration by parts, that the averages commute with time derivatives and that each boundary flux satisfies the decay and area hypotheses. Derive (42) for the constraints from the background and translation generator. The convergence proof uses exhaustion, without the sharp tail rate in (A7). |
-| §IV.A,C,D, Appendix B | Derive the signed one-form law from invariance for arbitrary paths. Integrate the shear (B11) into a field-level symplectic transformation. Instantiate the projectors on the relevant function spaces and justify the parity basis, the non-linear group extension and the elimination of internal directions (B13)–(B15). Prove the full-space Plancherel and half-space decomposition of the action, the test-packet identity and the passage from action invariance to independent Hamiltonian blocks. |
-| §V, Appendix C | Supply the Poisson-gauge reduction, the Einstein–Hilbert expansion through (79), the complete spin and transverse-traceless bases and the identification of the entries in (C1)–(C11) with the field derivatives. The general Hessian and multiplier pullbacks apply once those derivatives and projections are specified. The construction of the sector measure and the direct integral (74) is open. |
-| §VI.C, footnote 11 | Construct the unprojected rational symbol after eliminating metric momentum. Verify its cleared denominator, regular open set and injective block embeddings. Prove that the admissible real Schwartz variations of (26) include the inverse transforms of the required conjugate packet pairs, with the correct fixed-geometry energy. `StablePackets` is precisely the Fourier test assumption. The proof derives positivity off a null set without assuming pointwise stability everywhere. A measurable family of oscillator bases for direct integration is a separate issue. |
+| §IV.A,C,D, Appendix B | Restrict the regulated symmetry to the affine tests, construct the invariant bath subspace using the averaged shear (B11)–(B12), and instantiate the real spin and helicity projections. Treat (B13)–(B15) for the alternative group hypotheses. Derive the paired Plancherel formula including the Jacobian, the complete half-space action and the integrated static test. |
+| §V, Appendix C | Supply the full Poisson-gauge map, the Einstein–Hilbert expansion through (79), the spin and TT bases and the derivative identifications in (C1)–(C11). Check which momentum variables are held fixed in each derivative. Construct the measure and direct integral in (73)–(74). |
+| §VI.C, footnote 11 | Instantiate the unprojected polynomial matrices and prove the determinant is a nonzero polynomial, for example via the homogeneous block at zero. Construct the real-field branch and prove the limit and pairing statements of `LocalModel.Analysis`. Verify that the projected velocity tests span all retained and auxiliary directions. Prove measurability of the oscillator bases for direct integration. |
 | Appendix D | Supply the differentiable action of spatial linear maps on the complete background, covariance of the static field equations, their derivative blocks and the right inverse of the coordinate map on symmetric tensors. If external data are prescribed as in (D3), covariance may fail. The theorem does not infer cancellation in that setting. |
 | §VII | Justify the change of variables in the full constrained action and construct the needed trajectories. Instantiate (111) in every sector, including the inherited scalar and vector constraints. Show that the pointwise Fourier identities induce the smeared equation used by `Position.reconstruct` and establish the required regularity of the frequency multipliers and spatial kernels. The ordinary convolution theorem is restricted to Schwartz kernels. The Laplacian calculation allows tempered distributions. |
 | §VIII.A–B | Construct the smeared symplectic and Poisson spaces in (121)–(128), run the constraint algorithm (129)–(132), remove residual gauge freedom and prove the required inverse exists for a given environment. Construct a reduced Weyl representation and its domain. Supply the operator Hamiltonian, its evolution and the passage from the Dirac equations to the weak coupled system. `quadratic_commutator` treats finite polynomials and `weak_gle` eliminates a finite bath in each probed equation. |
 | §VIII.C–D | Construct the conditional Gibbs or equilibrium state, prove the oscillator moments and handle the continuum and constrained correlations. Verify the Schrödinger identification and the volume-independent linear solution matrices in (144)–(147). Establish the spectral-law hypotheses for each metric and momentum component. The infinite-volume measurement limit from those hypotheses is checked. |
 
-## Two interpretation issues
+## Interpretation and regularity issues
+
+**Poisson gauge and the omitted momenta.** Equation (67) removes metric
+coordinates. Their conjugate momenta still impose zero-velocity equations
+in (9). In particular the vector sector in Table I has no retained
+canonical metric coordinate. Projecting the original momenta only onto
+the retained ones would lose tests in this sector. The localized
+`Chart` includes the auxiliary directions and identifies its embedding
+with their stationary graph. Its environmental columns may contain a
+gravitational momentum correction.
+
+For an auxiliary block $A$ and source $b$, stationarity of
+$u^TAu/2+u^Tb$ gives the correction $-b^TA^{-1}b/2$ when $A$ is
+invertible. `Auxiliary.value` proves the correction for the full Hessian.
+`Auxiliary.obstruction` shows how a kernel direction with nonzero
+source prevents a stationary solution. These algebraic statements leave
+open whether the obstruction occurs in any model of P1–P9.
+P9 as stated after (87) concerns
+the **retained** kinetic matrix. It does not by itself certify the
+auxiliary inverse used in this construction.
+
+The regularity argument uses the actual trace-free longitudinal
+symbol
+
+$$
+L_k(v) = k v^T+ v k^T-\tfrac23(k\cdot v)I .
+$$
+
+`SpatialMomentum.split` constructs the decomposition into trace,
+longitudinal and TT components at every nonzero wavevector.
+`SpatialMomentum.orthogonal` proves that the longitudinal momenta pair
+to zero with the retained velocities. The polynomial basis inserts
+both real Fourier components. `SpatialMomentum.scalar_action` uses
+explicit elements of SO(3) to show that a rotation-equivariant operator
+acts by a scalar on trace-free symmetric tensors. The scalar is nonzero
+if the restriction is injective, with no sign assumption.
+`SpatialMomentum.regular_of_covariance` combines these facts with
+`regular_on_ray` to deduce almost-everywhere invertibility of the
+longitudinal kinetic block. It remains to identify the polynomial
+zero mode with the homogeneous operator on both copies in compatible
+coordinates, derive its covariance and injectivity from the actual
+density and P9, and identify this restriction with the auxiliary block
+of each chart. This regularity argument does not require uniform
+invertibility or a global Schwartz multiplier for the inverse.
+
+**Meaning of the coefficients in (C7).** Check whether the derivatives
+in Appendix C are taken on the stationary graph. The distinction
+affects a vector shift even in the scalar calculation
+$H(u,V)=a u^2/2+d u V$ with $a\ne0$. Before eliminating $u$ the second
+partial derivative in $V$ is zero. On the stationary graph
+$u=-dV/a$ the same second derivative is $-d^2/a$. This illustration of
+the general correction leaves open whether the coupled and vacuum terms
+cancel in the theory of the paper. No such cancellation has been used
+to obtain the conditional reduction.
 
 **Real Fourier packets.** The test identity for real fields determines
 the paired real density at opposite wavevectors. The localization lemma
@@ -85,7 +230,7 @@ constructing the representation.
 
 ## Reuse and reproducibility
 
-The package manifest pins Mathlib. The proofs use its spectral theorem,
+The package manifest pins Mathlib. The proofs use its inverse function theorem, spectral theorem,
 positive matrix square roots, polynomial algebra, smooth bumps, Fubini and
 dominated convergence, Schwartz seminorms, distributional Fourier
 multipliers, calculus of derivatives, interval integrals and Lévy

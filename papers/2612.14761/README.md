@@ -2,7 +2,7 @@
 
 Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/abs/2612.14761v2), revised 14 December 2026. Equation numbers refer to [version 2](https://arxiv.org/pdf/2612.14761v2).
 
-**Status: partial formalization.** The finite-sector Caldeira–Leggett reduction and reduced classical dynamics are kernel-checked under explicit hypotheses. The end-to-end derivation from the original field theory remains open.
+**Partial formalization.** Lean derives B1–B3 and the Caldeira–Leggett reduction in a supplied homogeneous spin chart and in compatible localized charts almost everywhere. The remaining task is to construct these charts and discharge the field and limit hypotheses from P1–P9 and M1–M9. The original implication is open.
 
 ## 1. Logical target
 
@@ -18,7 +18,7 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 | P6 | Minkowski background solving the full field equations, homogeneous and invariant under rotations and time reversal | (13) |
 | P7 | Environmental stationarity at fixed geometry | (24)–(25) |
 | P8 | Strict environmental stability at fixed geometry for nonzero admissible homogeneous and localized variations | (26) |
-| P9 | Invertibility of the corrected canonical metric kinetic matrix; positivity is not required | After (87) |
+| P9 | Invertibility of the corrected canonical metric kinetic matrix, with no positivity requirement | After (87) |
 
 ### Mathematical hypotheses ($\mathcal H_M$)
 
@@ -45,7 +45,7 @@ The labels are a working classification, not a claim of independence, minimality
 | A3 | Initial thermal equilibrium of the reservoir | (141)–(142) |
 | A4 | Fixed normalized state in the common representation and fixed observation time as volume increases | §VIII.D |
 
-Let $\mathcal H=\mathcal H_P\land\mathcal H_M$. The **target implications** are:
+Let $\mathcal H=\mathcal H_P\land\mathcal H_M$. The project aims to prove the following implications.
 
 $$
 \begin{aligned}
@@ -61,34 +61,12 @@ None of these end-to-end implications is fully established yet. Whether further 
 
 ## 2. Current proof status
 
-```mermaid
-flowchart TD
-    P["Original physical + mathematical hypotheses"]
-    A["Quadratic ADM action (29–31)"]
-    S["Spin / helicity sector Hamiltonians (87)"]
-    B["Finite sector: parity, stability, nondegenerate kinetic block"]
-    C["Caldeira–Leggett Hamiltonian (105–107)"]
-    L["Classical Langevin equation (111–112)"]
-    F["Continuum reconstruction (115–120)"]
-    Q["Reduced quantization (131–140)"]
-    T["Thermal correlations (143)"]
-    V["Infinite-volume measurement limit (149)"]
-    P -.->|Partial| A
-    A -.->|Partial| S
-    S -.->|Field-to-sector hypotheses not discharged| B
-    B -->|Kernel-checked| C
-    C -->|For admissible Hamiltonian trajectories| L
-    L -.->|Conditional| F
-    C -.->|Constraint inverse and representation required| Q
-    Q -.->|Thermal moments and state required| T
-    Q -.->|Fixed-state spectral-law hypotheses| V
-    classDef checked stroke:#2da44e,stroke-width:2px;
-    classDef partial stroke:#bf8700,stroke-width:2px,stroke-dasharray:5 3;
-    class C,L checked;
-    class A,S,B,F,Q,T,V partial;
-```
-
-Solid arrows: checked finite-sector implications under the indicated hypotheses. Dashed arrows: partial or conditional results with missing links to the original assumptions.
+| Starting data | Verified conclusion | Remaining derivation |
+| --- | --- | --- |
+| Smooth local ADM density, static background, unit lapse and zero shift | Pointwise second variation (30) and block extraction | Regulated field action, boundary estimates and passage to the limit |
+| Homogeneous momentum frames and canonical bath, off-shell action symmetry, (26) and P9 | B1–B3 and the reduction in the chosen spin | Construct the charts from rotations and the ADM fields |
+| Real Schwartz fields, localized (26), analytic identities, polynomial symbols and static field symmetry | Positivity on the full fixed-velocity space and reduction for compatible charts almost everywhere | Differentiate through the cell limit, prove the Fourier identities and construct the gauge-fixed charts |
+| Smooth projected Hamiltonian solution and canonical two-form | All fields of `MotionAt` and the Langevin equation | Derive the projected solutions and constraints from field evolution |
 
 ### Main checked implication
 
@@ -101,7 +79,12 @@ P_9\land B_1\land B_2\land B_3\land B_4 &\implies R_{\mathrm{GLE}}.
 \end{aligned}
 $$
 
-These implications summarize [`Sector.reduction_and_dynamics`](../../FormalizingStuff/CaldeiraLeggettGravity/Reduction.lean). One oscillator transformation works for every phase point, preserves the canonical one-form, keeps metric coordinates fixed and gives (105) and (111)–(112). The result concerns existing admissible trajectories, not their existence or well-posedness.
+[`Sector.reduction_and_dynamics`](../../FormalizingStuff/CaldeiraLeggettGravity/Reduction.lean) proves these two implications. The following results supply their inputs under more primitive, explicit conditions.
+
+* [`Frame.homogeneous_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean) starts with a nonlinear density and a canonical chart before the parity exchange. It requires momentum frames covering the full homogeneous metric momentum space. It derives invertibility there from P9, solves the nonlinear velocity equation, transfers (26) through the rotation projector, and constructs a canonical parity chart.
+* [`FourierStability.LocalModel.reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedReduction.lean) starts with the localized volume limit and the analytic interface in [`LocalModel.Analysis`](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedVariation.lean). It uses one unprojected polynomial symbol and a static integral identity for real Schwartz fields. Almost everywhere, **every compatible chart** admits the reduction. This quantifier does not establish existence or measurable selection of the charts.
+* Both results conclude [`Frame.Connected`](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean). It contains the actual second derivative, transformation law, four parity zeros, symmetric blocks, fixed-geometry positivity, and one oscillator transformation for all phase points. The parity exchange has the endpoint term computed in [`Exchange.potential`](../../FormalizingStuff/CaldeiraLeggettGravity/Parity.lean). The subsequent transformation preserves the one-form exactly.
+* [`Frame.Connected.dynamics`](../../FormalizingStuff/CaldeiraLeggettGravity/Transport.lean) constructs the Langevin law for existing projected solutions. `linearize` differentiates the Hamiltonian equation of a differentiable family in finite dimensions. `Solution.motion` uses the original linearized variational law and regularity of the projected trajectory to construct `MotionAt`, including integrability. Existence of these trajectories is a separate question.
 
 The central remaining classical obligation is
 
@@ -124,7 +107,7 @@ with the inherited constraints and analytic conditions needed for the dynamics a
 | Oscillator moments | Ordered finite-bath force correlations |
 | Strong Weyl continuity and spectral-law identification | Weak convergence of measurement laws |
 
-See [Dependencies.md](Dependencies.md) for exact hypotheses, the missing ADM and continuum constructions, and interpretation issues in (60) and (137). Additional assumptions must be derived, justified or reported as necessary corrections; passing the kernel does not establish their physical adequacy.
+[Dependencies.md](Dependencies.md) tracks the exact inputs and open derivations, including the auxiliary metric momenta in Poisson gauge, the Fourier representative in (60) and the constraint labels in (137). Kernel checking does not establish the physical adequacy of the hypotheses.
 
 ## 3. Proof index
 
@@ -132,15 +115,21 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 
 | Equations | Checked content | Lean modules |
 | --- | --- | --- |
+| (9), (25), (27)–(30) | Local constraint derivatives, stationary density and second variation | [ADM](../../FormalizingStuff/CaldeiraLeggettGravity/ADM.lean), [Variation](../../FormalizingStuff/CaldeiraLeggettGravity/Variation.lean) |
 | (16), (21)–(23), (36)–(44), App. A | Centering, Schwartz bounds, flux decay, exhaustion and integrated jet splitting | [Cell](../../FormalizingStuff/CaldeiraLeggettGravity/Cell.lean), [Decay](../../FormalizingStuff/CaldeiraLeggettGravity/Decay.lean) |
 | (46)–(52), (61)–(65), (89), App. B | Polarization, projector orthogonality consequences, symmetry averaging and point transformations | [Symmetry](../../FormalizingStuff/CaldeiraLeggettGravity/Symmetry.lean), [PointTransform](../../FormalizingStuff/CaldeiraLeggettGravity/PointTransform.lean) |
 | (54)–(57), note 9, (C4)–(C11) | Real Fourier coordinates, paired products, localization and derivative symbols | [Fourier](../../FormalizingStuff/CaldeiraLeggettGravity/Fourier.lean) |
+| (66)–(70), Table I | Trace, longitudinal and TT splitting, spin-2 scalar action and regularity of the eliminated momenta | [Longitudinal](../../FormalizingStuff/CaldeiraLeggettGravity/Longitudinal.lean), [SpinTwo](../../FormalizingStuff/CaldeiraLeggettGravity/SpinTwo.lean) |
 | (76)–(82), Table II, (113)–(114), (118)–(120) | Trace split, Legendre transform and matched vacuum coefficients | [Vacuum](../../FormalizingStuff/CaldeiraLeggettGravity/Vacuum.lean) |
+| (26), (87)–(92), Appendix B | Constructed Hessian, signed one-form from affine histories, canonical exchange | [Hessian](../../FormalizingStuff/CaldeiraLeggettGravity/Hessian.lean), [ActionSymmetry](../../FormalizingStuff/CaldeiraLeggettGravity/ActionSymmetry.lean), [Parity](../../FormalizingStuff/CaldeiraLeggettGravity/Parity.lean) |
+| (24)–(26), (98)–(100) | Nonlinear velocity equation and homogeneous transfer | [FixedGeometry](../../FormalizingStuff/CaldeiraLeggettGravity/FixedGeometry.lean), [SpinStability](../../FormalizingStuff/CaldeiraLeggettGravity/SpinStability.lean), [HomogeneousReduction](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean) |
+| (54)–(60), (88), note 11 | Real Schwartz realization, localization and polynomial momentum lift | [RealPackets](../../FormalizingStuff/CaldeiraLeggettGravity/RealPackets.lean), [StaticPackets](../../FormalizingStuff/CaldeiraLeggettGravity/StaticPackets.lean), [JetSymbol](../../FormalizingStuff/CaldeiraLeggettGravity/JetSymbol.lean), [Packets](../../FormalizingStuff/CaldeiraLeggettGravity/Packets.lean) |
+| (26), (67)–(74), (87)–(100) | Auxiliary velocity equations, generic regularity and localized transfer | [Auxiliary](../../FormalizingStuff/CaldeiraLeggettGravity/Auxiliary.lean), [GaugeRegularity](../../FormalizingStuff/CaldeiraLeggettGravity/GaugeRegularity.lean), [LocalizedVariation](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedVariation.lean), [LocalizedReduction](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedReduction.lean) |
 | (87), (90)–(100) | Parity restrictions, canonical shift and reduced bath positivity | [Sector](../../FormalizingStuff/CaldeiraLeggettGravity/Sector.lean), [Canonical](../../FormalizingStuff/CaldeiraLeggettGravity/Canonical.lean) |
-| (26), (99)–(105), note 11 | Rational-symbol positivity from packet stability; localized reduction | [Stability](../../FormalizingStuff/CaldeiraLeggettGravity/Stability.lean), [Polynomial](../../FormalizingStuff/CaldeiraLeggettGravity/Polynomial.lean) |
+| (26), (99)–(105), note 11 | Rational-symbol positivity and reduction from packet stability | [Stability](../../FormalizingStuff/CaldeiraLeggettGravity/Stability.lean), [Polynomial](../../FormalizingStuff/CaldeiraLeggettGravity/Polynomial.lean) |
 | (101)–(107) | Positive frequencies, oscillator normalization and effective potential | [Modes](../../FormalizingStuff/CaldeiraLeggettGravity/Modes.lean), [Hamiltonian](../../FormalizingStuff/CaldeiraLeggettGravity/Hamiltonian.lean) |
 | (108)–(109), App. D | Matching and homogeneous cancellation from static covariance | [Homogeneous](../../FormalizingStuff/CaldeiraLeggettGravity/Homogeneous.lean), [Stretch](../../FormalizingStuff/CaldeiraLeggettGravity/Stretch.lean) |
-| (110)–(112) | Hamiltonian equations, oscillator elimination and memory terms | [Dynamics](../../FormalizingStuff/CaldeiraLeggettGravity/Dynamics.lean), [Langevin](../../FormalizingStuff/CaldeiraLeggettGravity/Langevin.lean), [Reduction](../../FormalizingStuff/CaldeiraLeggettGravity/Reduction.lean) |
+| (110)–(112) | Hamiltonian equations, oscillator elimination and memory terms | [Dynamics](../../FormalizingStuff/CaldeiraLeggettGravity/Dynamics.lean), [Langevin](../../FormalizingStuff/CaldeiraLeggettGravity/Langevin.lean), [Reduction](../../FormalizingStuff/CaldeiraLeggettGravity/Reduction.lean), [Transport](../../FormalizingStuff/CaldeiraLeggettGravity/Transport.lean) |
 | (115)–(120) | Weak Fourier inversion, Schwartz convolution and vacuum distributional operators | [Position](../../FormalizingStuff/CaldeiraLeggettGravity/Position.lean) |
 | (131)–(138) | Dirac identities, quadratic commutators, Weyl generators and constraint characters | [Dirac](../../FormalizingStuff/CaldeiraLeggettGravity/Dirac.lean), [Weyl](../../FormalizingStuff/CaldeiraLeggettGravity/Weyl.lean) |
 | (139)–(143) | Weak operator bath elimination and ordered force correlations | [QuantumGLE](../../FormalizingStuff/CaldeiraLeggettGravity/QuantumGLE.lean), [Thermal](../../FormalizingStuff/CaldeiraLeggettGravity/Thermal.lean) |
@@ -148,17 +137,16 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 
 ## 4. Verification
 
-Recorded local verification at commit [`11930b9`](https://github.com/alberto-guilabert/formalizing-stuff/commit/11930b9):
+Local verification of proof commit `ccaa176` used Lean and Mathlib 4.36.0.
 
 | Check | Result |
 | --- | --- |
-| Lean 4.36.0 build | Passed (6,744 jobs) |
-| Kernel replay | Passed |
-| Transitive axiom audit | Passed (421 declarations) |
-| `sorry` or custom axioms | None in audited declarations |
-| New proof modules / theorem declarations | 19 / 92 |
+| Lake build | Passed (6,788 jobs) |
+| Kernel replay | Final run pending |
+| Transitive axiom audit | Passed for 972 declarations across all 43 gravity modules |
+| Proof placeholders and custom axioms | None |
 
-Reproduce from the repository root with the pinned Lean and Mathlib toolchain:
+Run the checks from the repository root with the pinned toolchain.
 
 ```sh
 lake exe cache get
@@ -169,6 +157,6 @@ lake env lean papers/2612.14761/Audit.lean
 
 [Audit.lean](Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound` as transitive axioms of the audited gravity declarations. Kernel replay and axiom auditing check proofs, not whether the formal hypotheses faithfully capture every physical premise.
 
-## 5. Separate extension: thermal fluctuations
+## 5. Separate extension on thermal fluctuations
 
 The [preprint](../critical-isotropic-fluctuations/preprint.pdf) starts from the isotropic scalar equation (113) and studies its time and volume limits. [Fluctuations.lean](../../FormalizingStuff/CaldeiraLeggettGravity/Fluctuations.lean) checks the deterministic covariance and comparison steps listed in Section 8 of the [manuscript](../critical-isotropic-fluctuations/preprint.tex). This extension is outside the original paper's proof target.

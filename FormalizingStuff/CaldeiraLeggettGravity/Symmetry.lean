@@ -35,6 +35,18 @@ theorem project_commutes (ρ : G → E → E) (χ : G → ℝ) (T : E →L[ℝ] 
   rw [← T.integral_comp_comm hi]
   simp only [map_smul, comm]
 
+/-- Self-adjointness of the character integral for an invariant pairing. -/
+theorem project_adjoint [MeasurableInv G] [IsInvInvariant μ]
+    (ρ : G → E → E) (χ : G → ℝ) (B : E →L[ℝ] E →L[ℝ] ℝ)
+    (hinv : ∀ g x y, B (ρ g x) y = B x (ρ g⁻¹ y))
+    (real_char : ∀ g, χ g⁻¹ = χ g)
+    (hi : ∀ x, Integrable (fun g => χ g • ρ g x) μ)
+    (x y : E) : B (project μ ρ χ x) y = B x (project μ ρ χ y) := by
+  change B.flip y (∫ g, χ g • ρ g x ∂μ) = B x (∫ g, χ g • ρ g y ∂μ)
+  rw [← (B.flip y).integral_comp_comm (hi x), ← (B x).integral_comp_comm (hi y),
+    ← integral_inv_eq_self (fun g => B x (χ g • ρ g y)) μ]
+  simp only [ContinuousLinearMap.flip_apply, map_smul, hinv, real_char]
+
 /-- Different spin or helicity components cannot mix in the invariant
 bilinear form, (B4). Invariance is written with the inverse action on y. -/
 theorem no_mixing [MeasurableInv G] [IsInvInvariant μ]
@@ -44,13 +56,7 @@ theorem no_mixing [MeasurableInv G] [IsInvInvariant μ]
     (hi : ∀ x, Integrable (fun g => χ g • ρ g x) μ)
     (x y : E) (orth : project μ ρ χ y = 0) :
     B (project μ ρ χ x) y = 0 := by
-  have adj : B (project μ ρ χ x) y = B x (project μ ρ χ y) := by
-    change B.flip y (∫ g, χ g • ρ g x ∂μ) = B x (∫ g, χ g • ρ g y ∂μ)
-    rw [← (B.flip y).integral_comp_comm (hi x), ← (B x).integral_comp_comm (hi y),
-      ← integral_inv_eq_self (fun g => B x (χ g • ρ g y)) μ]
-    simp only [ContinuousLinearMap.flip_apply, map_smul,
-      hinv, real_char]
-  rw [adj, orth, map_zero]
+  rw [project_adjoint μ ρ χ B hinv real_char hi, orth, map_zero]
 
 omit [CompleteSpace E] in
 /-- The averaged graph intertwines the triangular representation (B10).
