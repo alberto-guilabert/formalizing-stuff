@@ -16,7 +16,7 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 | Overall formalization roadmap (weighted milestone score) | `████████████░░░░░░░░` 60% |
 | End-to-end implications from the original hypotheses (Section 1) | `░░░░░░░░░░░░░░░░░░░░` 0/5 closed |
 
-43 gravity modules · 972 declarations audited · 6,788 Lake build jobs passed · no proof placeholders or custom axioms in the audited declarations. Final kernel replay remains pending confirmation (see Section 4).
+**5,316 lines of Lean 4** · 43 gravity modules · 972 declarations audited · 6,788 Lake build jobs passed · no proof placeholders or custom axioms in the audited declarations. Final kernel replay remains pending confirmation (see Section 4).
 
 <details>
 <summary>How the progress estimate is calculated</summary>
