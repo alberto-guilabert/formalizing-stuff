@@ -1,0 +1,373 @@
+\documentclass[aps,prd,reprint,10pt,letterpaper,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype,booktabs,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\hspace{.18em}#1}}
+\newcommand{\pin}{\mathcal P}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textit{#1}\enspace}
+\begin{document}
+\title{Two fluctuation scales in the negative-mass Langevin equation of isotropic gravity}
+% Author and affiliation were not supplied in the original source.
+% Add \author{...} and \affiliation{...} here before submission.
+\date{December 2026}
+\begin{abstract}
+Thermal fluctuations of a homogeneous metric perturbation vanish at fixed time as the fiducial volume grows. We study how long this approximation lasts in the free, negative-mass Caldeira--Leggett sector. An endpoint estimate controls an entire trajectory by one Gaussian variable, with a uniform error of optimal order. Near the instability threshold we prove a joint functional limit for the displacement and its smaller endpoint-subtracted residual. The leading profile is a Mittag--Leffler function multiplied by one normal variable. For a regularly varying low-frequency deficit of index $\alpha$, the independent residual has rank one at $\alpha=2$ and infinite rank for $0<\alpha<2$. For every fixed finite critical bath, a fixed displacement threshold is reached on the scale of the sixth root of volume, with an explicit limiting distribution.
+
+\end{abstract}
+\maketitle
+
+\section{Why the order of limits matters}
+Calzada and Bargueño derive a generalized Langevin equation for the homogeneous isotropic mode of linearized gravity \cite{gravity,iso}. Spatial diffeomorphism invariance removes the static potential. Under vacuum matching, the coefficient of acceleration is $-3/(2\kappa)$, where $\kappa=8\pi G_{\rm N}$. The sign allows a thermal bath to amplify the response. At each fixed time the thermal variance still scales as the reciprocal of the fiducial volume $V$.
+
+This raises a question even for a bath with a single frequency. Starting at rest, on what time scale does a small random metric displacement first become observable? At critical coupling a single oscillator gives a random cubic term of size $t^3/\sqrt V$. We show that the same exponent holds for every fixed finite critical bath. We also determine the random error left after using the endpoint to predict the whole path. In a gapless bath this error can contain infinitely many independent directions.
+
+\lead{Relation to previous work.}
+Appendix D(ii) of \cite{iso} identifies the scalar threshold and the growing pole above it for the mean response. Equations (109)--(114) of \cite{gravity} give the free isotropic equation. Our starting covariance has a positive-mass counterpart in Despósito and Viñales \cite[Eq.~(19)]{dv}. Prior work connects long-time displacement to memory decay \cite{mn} and expresses relaxation in terms of Mittag--Leffler functions for a prescribed noise model \cite{vwd}. Here the limiting profile emerges from a low-frequency scaling condition on the spectral measure.
+
+\lead{Main results.}
+Theorem~\ref{thm:comparison} bounds the error of predicting a whole trajectory from one observation. Theorems~\ref{thm:limit} and~\ref{thm:rank} identify both the leading path and its residual as random functions. Corollary~\ref{cor:exit} converts this description into a first-exit law. The exit event concerns the metric coordinate in the reduced linear equation. Interpreting it as a gauge-invariant observable would require further analysis.
+
+\section{Thermal preparation and the response}
+Write $-m$ for the inertial coefficient, $m>0$, and $\Theta=k_{\rm B}T_{\rm bath}>0$. Let $\rho$ be a nonzero finite positive measure on $(0,\infty)$ and put
+\begin{equation}
+\begin{aligned}
+ k(t)&=\int\cos(\omega t)\,\rho(\mathrm d\omega),\\
+ K(z)&=\int\frac{\rho(\mathrm d\omega)}{z^2+\omega^2}\quad(z>0).
+\end{aligned}
+ \label{eq:k}
+\end{equation}
+For a finite bath with frequencies $\omega_j>0$ and couplings $c_j$, take $\rho=m^{-1}\sum_j c_j^2\omega_j^{-2}\delta_{\omega_j}$. Thus $mk$ is the memory kernel of \cite[Eq.~(110)]{gravity}. The multiplier $r>0$ scales the spectral weights. The static potential is zero throughout the family. With $q(0)=\dot q(0)=0$, our equation is
+\begin{equation}
+\begin{aligned}
+ \ddot q&=r k*\dot q+\sqrt{\frac{\Theta}{mV}}\,\eta_r,\\
+ \E[\eta_r(t)\eta_r(s)]&=r k(t-s),
+\end{aligned}
+ \label{eq:model}
+\end{equation}
+where $*$ is convolution on the positive half-line. The centered Gaussian force is obtained by sampling the displaced bath at fixed initial metric data. The overall minus sign from dividing by $-m$ is absorbed into the force. For general $\rho$ the covariance defines a mean-square continuous Gaussian process by positive definiteness. This continuum model extends the finite-sector equation.
+
+Indeed, at $q(0)=0$ the conditional classical Gibbs law gives independent centered normal variables $\omega_j x_j(0),p_j(0)$ with variance $\Theta/V$. Equation (112) of \cite{gravity} gives the force $\sqrt r\sum_j c_j(x_j(0)\cos\omega_j t+p_j(0)\sin(\omega_j t)/\omega_j)$. Its covariance is $mr\Theta k(t-s)/V$, yielding \eqref{eq:model} after division by the mass.
+
+Let $H=H_r$ solve $H''=r k*H'$, $H(0)=0$, $H'(0)=1$. Write $G=H'$ and $I(t)=\int_0^t H(v)\dd v$. Equivalently,
+\begin{equation}
+\begin{aligned}
+ G&=1+r k*H,\\
+ X(t)&:=\sqrt{mV/\Theta}\,q(t)=(H*\eta_r)(t).
+\end{aligned}
+ \label{eq:response}
+\end{equation}
+Iteration of the integrated response equation gives a unique solution. The absolute series for $H$ is bounded by $\sum_{j\ge0}(r\|k\|_\infty)^jt^{2j+1}/(2j+1)!$. The convolution for $X$ exists in mean square. Its derivative $G*\eta_r$ has locally bounded second moment, giving a continuous version of $X$.
+
+\begin{lemma}\label{lem:cov}
+For $s,t\ge0$,
+\begin{align}
+ \Cov(X(s),X(t))&=H(s)H(t)-I(s)-I(t)\nonumber\\
+ &\quad+I(|t-s|),\label{eq:cov}\\
+ \Var(X(t)-X(s))&=(H(t)-H(s))^2-2I(|t-s|).\label{eq:inc}
+\end{align}
+Moreover $G(t)\ge1$ for all $t\ge0$.
+\end{lemma}
+\begin{proof}
+For $s\le t$ split the covariance integral over $[0,s]\times[0,t]$ at the diagonal. Boundedness on compact sets permits Fubini. By \eqref{eq:response} the sum is
+\[
+\begin{aligned}
+ \int_0^s\!\big[&H(t-u)(G(s-u)-1)\\
+ &+H(s-u)(G(t-u)-1)\big]\dd u .
+\end{aligned}
+\]
+The integrand is the derivative of $I(s-u)+I(t-u)-H(s-u)H(t-u)$. This gives \eqref{eq:cov} and then \eqref{eq:inc}. Divide the latter by $(t-s)^2$ and take a one-sided limit. Since $2I(v)\sim v^2$ at zero, $G(t)^2-1\ge0$. Continuity and $G(0)=1$ fix the positive sign.
+\end{proof}
+
+\section{A finite-time path estimate}
+Given a horizon $T>0$, predict $X(t)$ by the endpoint multiplied by $H(t)/H(T)$. This uses the deterministic response and one observation. It requires no independence between the error and the endpoint at finite $T$.
+
+\begin{theorem}[Uniform endpoint estimate]\label{thm:comparison}
+Put $a(t)=H(t)/H(T)$ and $Y(t)=X(t)-a(t)X(T)$. Then, for $0\le s\le t\le T$,
+\begin{align}
+ \E|Y(t)-Y(s)|^2 &\le 4I(T)\big(a(t)-a(s)\big),\label{eq:dist}\\
+ \E\sup_{0\le t\le T}|Y(t)| &\le 4\sqrt{2I(T)/\pi}.\label{eq:sup}
+\end{align}
+The order $\sqrt{I(T)}$ in \eqref{eq:sup} is attained by a single critical oscillator.
+\end{theorem}
+\begin{proof}
+Write $b=a(t)-a(s)\ge0$. Expand the variance using \eqref{eq:cov}. The terms quadratic in $H$ cancel exactly, leaving
+\begin{align*}
+ \E|Y(t)-Y(s)|^2
+ &=2b\{I(t)-I(s)+I(T-s)-I(T-t)\}\\
+ &\quad-2I(t-s)-2b^2I(T).
+\end{align*}
+By Lemma~\ref{lem:cov}, $I$ is nonnegative and increasing. Each difference in braces is at most $I(T)$. This proves \eqref{eq:dist}. The process $2\sqrt{I(T)}\,B(a(t))$ for standard Brownian motion $B$ has precisely the squared increment distance on the right. The Sudakov--Fernique inequality \cite[Thm.~1.1]{sf} on nested finite grids and continuity bound $\E\sup Y$ by $2\sqrt{I(T)}\,\E\sup_{[0,1]}B$. The latter Brownian expectation is $\sqrt{2/\pi}$ by reflection. Apply the same bound to $-Y$ and use $Y(0)=0$.
+
+For sharpness, let $r=1$ and $\rho=\omega^2\delta_\omega$. For independent standard normals $Z_1,Z_2$, take $\eta_1(t)=\omega(Z_1\cos\omega t+Z_2\sin\omega t)$. Direct substitution gives
+\begin{equation}
+\begin{aligned}
+ H(t)&=t+\omega^2t^3/6,\\
+ X(t)&=\omega Z_1t^2/2+\omega^2Z_2t^3/6.
+\end{aligned}
+ \label{eq:one}
+\end{equation}
+Since $H(Tu)/H(T)=u^3+O(T^{-2})$ uniformly for $0\le u\le1$, $T^{-2}Y(Tu)$ tends in expected supremum norm to $\omega Z_1(u^2-u^3)/2$. Now $I(T)\sim\omega^2T^4/24$ and $\max_{[0,1]}(u^2-u^3)=4/27$. Thus the ratio of the left side of \eqref{eq:sup} to $\sqrt{I(T)}$ tends to $(4\sqrt6/27)\sqrt{2/\pi}>0$.
+\end{proof}
+
+\lead{Consequence.}
+Whenever $H(T)/T\to\infty$, $I(T)\le TH(T)$ implies that the error divided by $H(T)$ vanishes in expected supremum norm. Meanwhile $X(T)/H(T)$ tends in law to a standard normal by \eqref{eq:cov}. The estimate also applies to families whose spectral weights change with $T$.
+
+In fact, couple the endpoint to a standard normal $Z_T$ by writing $X(T)=\sqrt{H(T)^2-2I(T)}\,Z_T$, allowing an auxiliary normal when the variance vanishes. The triangle inequality and $0\le a\le1$ yield
+\[
+\begin{aligned}
+ &\E\sup_{0\le t\le T}|X(t)-H(t)Z_T|\\
+ &\quad\le \sqrt{2/\pi}\left(4\sqrt{I(T)}+2I(T)/H(T)\right).
+\end{aligned}
+\]
+This gives a finite-time error bound using only the deterministic response.
+
+\section{The near-critical response}
+Assume $K(0):=\int\omega^{-2}\rho(\mathrm d\omega)=1$, absorbing any finite positive value into the coupling parameter. The threshold is now $r=1$. We impose a regular variation hypothesis on the low-frequency deficit. For some $0<\alpha\le2$ let
+\begin{equation}
+\begin{aligned}
+ \delta_T&=1-K(1/T),\\
+ \lim_{T\to\infty}\frac{1-K(z/T)}{\delta_T}&=z^\alpha\quad(z>0).
+\end{aligned}
+ \label{eq:rv}
+\end{equation}
+In particular $\delta_T\downarrow0$. Consider $r_T=1+\beta_T\delta_T$ with $\beta_T\to\beta\in\R$ and take $T$ large enough that $r_T>0$. Define
+\begin{equation}
+\begin{aligned}
+ h_T(u)&=\frac{\delta_T}{T}H_{r_T}(Tu),\\
+ h(u)&=\sum_{j=0}^{\infty}
+ \frac{\beta^j u^{1+(j+1)\alpha}}{\Gamma(2+(j+1)\alpha)}\\
+ &=u^{1+\alpha}E_{\alpha,\alpha+2}(\beta u^\alpha).
+\end{aligned}
+ \label{eq:profile}
+\end{equation}
+The series specifies the two-parameter Mittag--Leffler convention.
+
+\begin{lemma}\label{lem:scaling}
+The functions $h_T$ converge to $h$ uniformly on compact intervals in $[0,\infty)$. The limit is strictly increasing from zero to infinity.
+\end{lemma}
+\begin{proof}
+For sufficiently large real $z$, the Laplace transform of \eqref{eq:response} is
+\begin{equation}
+ \widehat H_r(z)=\frac{1}{z^2(1-rK(z))}.
+ \label{eq:lap}
+\end{equation}
+Here $\widehat k(z)=zK(z)$ by Fubini. The formula holds wherever $z>0$ and $rK(z)<1$. Indeed $K$ decreases on the positive real axis and extends analytically to the right half-plane by local domination. The right side is analytic near each real point in this interval. If the abscissa of convergence were inside it, take a real center just to its right whose disk of analyticity extends to its left. The Taylor series towards smaller real arguments has coefficients $\int t^j e^{-zt}H_r(t)\dd t/j!\ge0$ at that center. Monotone convergence would give a finite transform to the left of the abscissa, a contradiction. Analytic continuation along the interval gives the claim.
+
+Consequently, for each sufficiently large fixed $z$,
+\[
+\begin{aligned}
+ \widehat h_T(z)&=\frac{\delta_T}{z^2(1-r_TK(z/T))}\\
+ &\longrightarrow\frac{1}{z^2(z^\alpha-\beta)}=\widehat h(z).
+\end{aligned}
+\]
+The last equality follows by absolute termwise integration for $z^\alpha>|\beta|$.
+
+For clarity, fix such a large $z_0$ and push the measures $e^{-z_0u}h_T(u)\dd u$ forward by $u\mapsto e^{-u}$ to $[0,1]$. Their moments of every nonnegative integer order converge to those of the corresponding finite signed measure for $h$. Polynomial approximation and bounded total masses give weak convergence. Thus integrals of $h_T$ on compact intervals converge, since the limiting measure has no atoms. Monotonicity of $h_T$ squeezes point values between neighboring interval averages. Continuity of $h$ and a finite grid then give uniform convergence, including at zero.
+
+The limit is nondecreasing and real analytic on $(0,\infty)$, with a positive leading term at zero, hence strictly increasing. If bounded, its Laplace transform would be analytic for all real $z>0$ and $O(1/z)$ as $z\downarrow0$. The displayed transform has a positive pole for $\beta>0$ and grows faster than $1/z$ at zero for $\beta\le0$. Both cases contradict boundedness.
+\end{proof}
+
+\section{Two independent fluctuation scales}
+Fix $L>0$. Let $X_T$ denote the normalized solution $X$ with coupling $r_T$. Write
+\[
+\begin{gathered}
+ J_T(u)=\int_0^u h_T(v)\dd v,\qquad J(u)=\int_0^u h(v)\dd v,\\
+ R(u,v)=J(|u-v|)-J(u)-J(v).
+\end{gathered}
+\]
+For a profile $f$ with $f(L)>0$, define the endpoint subtraction
+$\pin_f b(u)=b(u)-f(u)b(L)/f(L)$. Superscripts indicate which argument of a kernel it acts on. We use the exact response $h_T$ in the subtraction, since \eqref{eq:rv} specifies no convergence rate.
+
+\begin{theorem}[Joint path limit]\label{thm:limit}
+Under \eqref{eq:rv}, the processes
+\begin{align}
+ A_T(u)&=\frac{\delta_T}{T}X_T(Tu),\nonumber\\
+ B_T(u)&=\frac{\sqrt{\delta_T}}{T}
+ \left[X_T(Tu)-\frac{h_T(u)}{h_T(L)}X_T(TL)\right]
+ \label{eq:two}
+\end{align}
+converge jointly in $C([0,L])^2$ to $(Zh,B)$, where $Z$ is standard normal and $B$ is a centered continuous Gaussian process independent of $Z$. Its covariance is
+\begin{equation}
+ \Cov(B(u),B(v))=(\pin_h^{(1)}\pin_h^{(2)}R)(u,v).
+ \label{eq:res}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $R_T$ be $R$ with $J_T$ in place of $J$. By \eqref{eq:cov} and a change of variable,
+\[
+ \Cov(A_T(u),A_T(v))=h_T(u)h_T(v)+\delta_T R_T(u,v).
+\]
+Each endpoint subtraction annihilates the product term. Since $B_T=\delta_T^{-1/2}\pin_{h_T} A_T$, the covariance of $B_T$ is exactly $\pin_{h_T}^{(1)}\pin_{h_T}^{(2)}R_T$, and the cross covariance is $\sqrt{\delta_T}\pin_{h_T}^{(2)}R_T$. Lemma~\ref{lem:scaling} gives uniform convergence of all these kernels. Gaussianity yields finite-dimensional convergence and the asserted independence.
+
+For tightness let $a_T(u)=h_T(u)/h_T(L)$, a homeomorphism onto $[0,1]$. Applying \eqref{eq:dist} on $[0,TL]$ gives
+\[
+ \E|B_T(u)-B_T(v)|^2\le4J_T(L)|a_T(u)-a_T(v)|.
+\]
+The fourth moment of an increment of $B_T\circ a_T^{-1}$ is therefore bounded by $48J_T(L)^2|x-y|^2$ at times $x,y$. These processes vanish at zero, so the Kolmogorov tightness criterion applies. Uniform convergence of $a_T$ to $h/h(L)$ transfers tightness to $B_T$ by continuity of composition. Finally
+\[
+ A_T(u)=a_T(u)A_T(L)+\sqrt{\delta_T}\,B_T(u).
+\]
+The scalar endpoints are tight. This proves joint tightness and the result.
+\end{proof}
+
+\lead{Interpretation.}
+The entire first-order path is determined by a single random amplitude. The smaller process measures what a prediction based on that amplitude misses. Its law is sensitive to the low-frequency part of the bath even when the leading variance is matched.
+
+\section{When does a second amplitude suffice?}
+\begin{theorem}[Rank of the residual]\label{thm:rank}
+For $\alpha=2$ the residual is distributed as
+\begin{equation}
+ B(u)=Z'\left(h'(u)-\frac{h(u)}{h(L)}h'(L)\right),
+ \label{eq:rankone}
+\end{equation}
+where $Z'\sim N(0,1)$ is independent of $Z$.
+For every $0<\alpha<2$, the covariance in \eqref{eq:res} has infinite rank on every nonempty open subinterval of $(0,L)$. Both statements hold for all real $\beta$.
+\end{theorem}
+\begin{proof}
+For $\alpha=2$ put $S(u)=u+\beta h(u)$ and $C=S'$. The series gives $S''=\beta S$, $S(0)=0$, $S'(0)=1$. For $\beta\ne0$,
+\[
+\begin{gathered}
+ h'=(C-1)/\beta,\\
+ J(u)=(C(u)-1-\beta u^2/2)/\beta^2,\\
+ C(u-v)=C(u)C(v)-\beta S(u)S(v).
+\end{gathered}
+\]
+Substitution yields
+\[
+\begin{aligned}
+ R(u,v)&=h'(u)h'(v)-h(u)v-u h(v)\\
+ &\quad-\beta h(u)h(v).
+\end{aligned}
+\]
+For $\beta=0$ the same identity follows from $h(u)=u^3/6$. Applying the two subtractions leaves only the product of the two projected derivatives. The resulting function is nonzero since $h'(u)\sim u^2/2$ and $h(u)\sim u^3/6$ at zero.
+
+For $0<\alpha<2$, $J(|w|)\sim |w|^{2+\alpha}/\Gamma(3+\alpha)$ at zero. This even function cannot be analytic there, since its first nonzero power would have to be an even integer. It is analytic away from zero. For distinct interior points $v_i$, the column indexed by $v_i$ in \eqref{eq:res} is nonanalytic at $u=v_i$, whereas the other columns and all subtraction terms are analytic near that point. Any vanishing linear combination must have zero coefficient at each $v_i$. Arbitrarily many independent columns prove the claim.
+\end{proof}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{every axis/.append style={width=.48\linewidth,height=53mm,
+  xmin=0,xmax=1,ymin=0,domain=0:1,samples=81,axis lines=left,
+  xtick={0,0.5,1},tick label style={font=\small},tick align=outside,
+  xlabel={$u$},xlabel style={at={(axis description cs:1.05,0)},anchor=west},
+  title style={font=\small},axis line style={black},clip=false}}
+\begin{axis}[title={Leading profile},ymax=0.4,ytick={0,0.2,0.4}]
+\addplot[black,thick,dashed] {(x-sin(deg(6*x))/6)/36};
+\addplot[black,very thick] {x^3/6};
+\addplot[black,thick,dashdotted] {(sinh(4*x)/4-x)/16};
+\end{axis}
+\begin{axis}[xshift=.51\linewidth,title={Residual profile},ymax=.085,scaled y ticks=false,ytick={0,.04,.08},yticklabel style={/pgf/number format/fixed}]
+\addplot[black,thick,dashed] {(1-cos(deg(6*x)))/36-(x-sin(deg(6*x))/6)/(1-sin(deg(6))/6)*(1-cos(deg(6)))/36};
+\addplot[black,very thick] {(x^2-x^3)/2};
+\addplot[black,thick,dashdotted] {(cosh(4*x)-1)/16-(sinh(4*x)/4-x)/(sinh(4)/4-1)*(cosh(4)-1)/16};
+\end{axis}
+\end{tikzpicture}
+\caption{Deterministic profiles multiplying independent standard normals for $\alpha=2$, $L=1$. Dashed, solid and dash-dotted curves denote $\beta=-36,0,16$, respectively. Each panel has its own vertical scale.}
+\label{fig:profiles}
+\end{figure*}
+
+\section{Volume dependence and first exit}
+Let the volume $V_T$ grow so that, for some $0<\sigma<\infty$,
+\begin{equation}
+ \sqrt{\frac{\Theta}{mV_T}}\,\frac{T}{\delta_T}\ \longrightarrow\ \sigma .
+ \label{eq:volume}
+\end{equation}
+Write $q_T$ for the physical displacement in \eqref{eq:model} with parameters $r_T,V_T$. Theorem~\ref{thm:limit} yields $q_T(T\,\cdot)\Rightarrow \sigma Z h$ on each compact time interval. The corresponding endpoint-subtracted residual divided by $\sqrt{\delta_T}$ converges jointly to $\sigma B$. The solution starts at rest. A prescribed initial velocity would contribute an additional deterministic multiple of $H_{r_T}$.
+
+\begin{corollary}[First exit]\label{cor:exit}
+For $b>0$, set $\tau_{b,T}=\inf\{t\ge0:|q_T(t)|\ge b\}$, using $\inf\varnothing=\infty$. Then for every $u>0$,
+\begin{equation}
+ \lim_{T\to\infty}\Prob(\tau_{b,T}>Tu)
+ =2\Phi\!\left(\frac{b}{\sigma h(u)}\right)-1,
+ \label{eq:exit}
+\end{equation}
+where $\Phi$ is the standard normal distribution function.
+\end{corollary}
+\begin{proof}
+Continuity of the supremum norm and monotonicity of $h$ give convergence of the running absolute maximum on $[0,Tu]$ to $\sigma |Z|h(u)$. Its law has no atom at $b$. Lemma~\ref{lem:scaling} ensures the limiting survival function decreases to zero.
+\end{proof}
+
+\lead{Finite baths.}
+If $d=\int\omega^{-4}\rho(\mathrm d\omega)<\infty$, then $T^2\delta_T\to d$ by dominated convergence, so $\alpha=2$. This includes all fixed finite critical baths. In the notation of \cite{gravity} criticality and $d$ are
+\[
+ \sum_j c_j^2/\omega_j^4=m,\qquad d=m^{-1}\sum_j c_j^2/\omega_j^6 .
+\]
+At $r=1$ choose $T_V=(d\sqrt{mV/\Theta})^{1/3}$. Then $\sigma=1$ in the chosen units, and
+\[
+ \frac{\tau_{b,V}}{T_V}\ \Rightarrow\
+ \left(\frac{6b}{|Z|}\right)^{1/3}.
+\]
+Here $\tau_{b,V}$ denotes first exit for volume $V$. At $L=1$ the residual limit is $Z'(u^2-u^3)/2$. A coupling offset of order $V^{-1/3}$ already changes the leading profile through $\beta$.
+
+\lead{Gapless baths.}
+Suppose $\rho$ has density $c\omega^{1+\alpha}(1+o(1))$ near zero, $c>0$ and $0<\alpha<2$. Use $\delta_T=\int \omega^{-2}(1+T^2\omega^2)^{-1}\rho(\mathrm d\omega)$. The portion bounded away from zero is $O(T^{-2})$. Substitution $y=T\omega$ and dominated convergence on the remaining portion give
+\[
+\begin{aligned}
+ \delta_T&\sim cT^{-\alpha}\int_0^\infty\frac{y^{\alpha-1}}{1+y^2}\dd y\\
+ &=\frac{\pi c}{2\sin(\pi\alpha/2)}T^{-\alpha}.
+\end{aligned}
+\]
+Thus the time scale is proportional to $V^{1/(2+2\alpha)}$. This dependence on the low-frequency spectrum gives a different exponent from any fixed finite bath, even if a finite quadrature approximates the kernel closely on bounded time intervals.
+
+\section{Scope and verification}
+The results concern the classical, free, negative-mass scalar equation with a positive thermal spectral measure. They apply to the reduced isotropic sector conditional on its coefficients. The assumptions include a specific preparation of the bath and a finite total spectral weight. The first-exit limit follows within the linear model for any fixed threshold. Interpreting it in linearized gravity calls for a small threshold and independent control of the neglected nonlinear terms up to that time.
+
+The critical scaling keeps the reference spectrum fixed while varying its overall strength. Realizing a prescribed family with a local diffeomorphism-invariant parent theory is a separate problem. In particular, a continuum spectrum requires justification beyond the finite canonical block. The analysis leaves open the joint limit in which a discrete approximation to a gapless spectrum is refined as the cell volume increases.
+
+\lead{Lean verification.}
+The module \texttt{Fluctuations.lean} in the accompanying project uses Lean and Mathlib 4.36.0. The formal statements assume differentiable response data and, for the inequalities, $G^2-1\ge0$. The table records the precise scope of the machine checks.
+\begin{table*}[t]
+\centering
+\caption{Scope of the formal verification.}
+\label{tab:lean}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}l l@{}}
+\toprule
+Mathematical step & Lean declaration \\
+\midrule
+Evaluation of the split integral & \texttt{Response.covariance\_integral} \\
+Sign and growth of the response & \texttt{Response.velocity\_ge\_one}, \texttt{Response.clock\_growth} \\
+Increment identity and bound & \texttt{Response.increment\_variance}\\
+&\texttt{Response.residual\_variance\_le} \\
+Two-scale cancellation & \texttt{pin\_covariance} \\
+Rank-one algebra and cubic case & \texttt{pin\_factorization}, \texttt{cubic\_residual} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+The probabilistic construction, covariance reduction to the split integral, Gaussian comparison, transform convergence, tightness, rank classification and exit law use the mathematical proofs above. To reproduce the formal checks, run \texttt{lake exe cache get} and \texttt{lake build} at the repository root.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\small
+\bibitem{gravity} P.~V. Calzada and P.~Bargueño.
+Caldeira--Leggett formulation of linearized gravity.
+\arxiv{2612.14761v2} (2026), especially Secs.~VI--VII and IX.
+\bibitem{iso} P.~V. Calzada and P.~Bargueño.
+Homogeneous and isotropic linearized gravity as a Caldeira--Leggett system.
+\arxiv{2607.28209v3} (2026), especially Appendix D(ii).
+\bibitem{dv} M.~A. Despósito and A.~D. Viñales.
+Subdiffusive behavior in a trapping potential: Mean square displacement and velocity autocorrelation function.
+\emph{Phys. Rev. E} \textbf{80}, 021111 (2009). \arxiv{0902.2786}.
+\bibitem{mn} S.~A. McKinley and H.~D. Nguyen.
+Anomalous diffusion and the generalized Langevin equation.
+\arxiv{1711.00560} (2017).
+\bibitem{vwd} A.~D. Viñales, K.~G. Wang and M.~A. Despósito.
+Anomalous diffusive behavior of a harmonic oscillator driven by a Mittag--Leffler noise.
+\arxiv{0903.1050} (2009).
+\bibitem{sf} S.~Chatterjee. An error bound in the Sudakov--Fernique inequality.
+\arxiv{math/0510424} (2005).
+\end{thebibliography}
+\end{document}
