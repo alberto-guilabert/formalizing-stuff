@@ -1,6 +1,7 @@
 module
 
 public import FormalizingStuff.CaldeiraLeggettGravity.SpinTwo
+public import FormalizingStuff.CaldeiraLeggettGravity.RegulatedAction
 import Mathlib.Tactic.Linarith
 
 /-! # Homogeneous gravitational kinetic operator
@@ -59,41 +60,45 @@ variable {E J : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup J] [NormedSpace ℝ J] [DecidableEq C]
     (D : ADM E J) (b : E) (A : (C → ℝ) →ₗ[ℝ] E)
 
-/-- Corrected kinetic block in homogeneous momentum coordinates. -/
+/-- Unprojected kinetic block in homogeneous momentum coordinates. -/
 def kinetic := Frame.block (hessian D.energy b) A A
 
-/-- Rotation of a homogeneous configuration, before differentiating the
-action. The last field is the tensor transformation of the momentum
-in the unmixed chart of Appendix B. -/
+/-- Restrict (35) to constant histories varying just the homogeneous
+momentum near the fixed background. The transformation law is needed on
+these rays only. Arbitrary independent spatial jets need not be realizable. -/
 structure RotationData (e : Coordinates C) (D : ADM E J) (b : E) (A : (C → ℝ) →ₗ[ℝ] E) where
-  θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ
-  start : ℝ
-  stop : ℝ
-  time : start < stop
-  act : Tensor → E →ₗ[ℝ] E
-  action : ∀ R ∈ SO, AffineSymmetry D.energy θ (act R) 1 start stop
-  background : ∀ R ∈ SO, act R b = b
-  momentum : ∀ R ∈ SO, ∀ X : Tensor, Xᵀ = X → act R (A (e.read X)) = A (e.read (rotate R X))
+  regulator : Regulator E
+  act : Tensor → E → E
+  action : ∀ R ∈ SO, ∀ X : Tensor, Xᵀ = X → ∀ᶠ t in 𝓝 (0 : ℝ),
+    let x := b + t • A (e.read X)
+    regulator.equalDensity D (act R x) x
+  momentum : ∀ R ∈ SO, ∀ X : Tensor, Xᵀ = X → ∀ᶠ t in 𝓝 (0 : ℝ),
+    act R (b + t • A (e.read X)) = b + t • A (e.read (rotate R X))
 
 namespace RotationData
 variable {e D b A} (r : RotationData e D b A)
 include r
 
 omit [DecidableEq C] in
-theorem bilinear (R : Tensor) (hR : R ∈ SO) (x y : E) :
-    hessian D.energy b (r.act R x) (r.act R y) = hessian D.energy b x y := by
+theorem bilinear (R : Tensor) (hR : R ∈ SO) (X Y : Tensor) (sx : Xᵀ = X) (sy : Yᵀ = Y) :
+    hessian D.energy b (A (e.read (rotate R X))) (A (e.read (rotate R Y))) =
+      hessian D.energy b (A (e.read X)) (A (e.read Y)) := by
   have hc := D.smooth.contDiffAt (x := b)
   let B := hessian D.energy b
-  have inv (v : E) : B (r.act R v) (r.act R v) = B v v := by
+  have inv (V : Tensor) (sv : Vᵀ = V) :
+      B (A (e.read (rotate R V))) (A (e.read (rotate R V))) =
+        B (A (e.read V)) (A (e.read V)) := by
     apply Variation.invariance hc
-    apply Eventually.of_forall
-    intro t
-    simpa only [map_add, map_smul, r.background R hR] using
-      (r.action R hR).static r.time (b + t • v)
-  have add := inv (x + y)
-  simp only [map_add, add_apply] at add
+    filter_upwards [r.action R hR V sv, r.momentum R hR V sv] with t ht hm
+    rw [← hm]
+    exact (r.regulator.static_iff D _ _).mp ht
+  have add := inv (X + Y) (by rw [transpose_add, sx, sy])
+  have hr : rotate R (X + Y) = rotate R X + rotate R Y := by
+    rw [rotate, Matrix.mul_add, Matrix.add_mul]; rfl
+  simp only [hr, map_add, add_apply] at add
   have sym : ∀ a c, B a c = B c a := Variation.symmetric hc
-  rw [sym (r.act R y) (r.act R x), sym y x, inv x, inv y] at add
+  rw [sym (A (e.read (rotate R Y))) (A (e.read (rotate R X))),
+      sym (A (e.read Y)) (A (e.read X)), inv X sx, inv Y sy] at add
   change B _ _ = B _ _
   linarith only [add]
 
@@ -114,8 +119,8 @@ theorem covariance (R : Tensor) (hR : R ∈ SO) (X : Tensor) (sx : Xᵀ = X) :
     unfold rotate W
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hrot, Matrix.one_mul, Matrix.mul_assoc,
       hrot, Matrix.mul_one]
-  have hb := r.bilinear R hR (A (e.read W)) (A (e.read X))
-  rw [r.momentum R hR W sw, r.momentum R hR X sx, hw] at hb
+  have hb := r.bilinear R hR W X sw sx
+  rw [hw] at hb
   have ht : (V * rotate R (e.operator K X)).trace = (W * e.operator K X).trace := by
     simp only [rotate, W, ← Matrix.mul_assoc]
     rw [Matrix.trace_mul_comm _ Rᵀ]
