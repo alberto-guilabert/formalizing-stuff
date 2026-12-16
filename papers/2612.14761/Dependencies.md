@@ -5,6 +5,68 @@
 what would still be needed for a theorem beginning with (9). No physical
 postulate is installed as a Lean axiom.
 
+## Resume here — homogeneous reduction
+
+**Verified endpoint.** `ADMField.reduction` in [ADMReduction.lean](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean)
+returns `Frame.Connected` for the six metric coordinates and the entire
+bath at fixed lapse and shift. It uses the identity projector on this
+joint system. `frame_pairing` gives the canonical one-form before the
+exchange, `covers` gives coordinates for every variation on that slice,
+and `time_normal` proves (90). `shifted_stability` transfers the stability
+test through the momentum correction by replacing the branch with
+$\pi(r)+r w$, where $w=-L^T p$. No independent stability condition
+on the corrected bath is used.
+
+**Inputs still explicit in that theorem**
+
+* A finite real bath, a smooth `Energy B d`, background and spatial
+  divergence in volume form. Specialize to `density H smooth` and
+  `background q p` for the ADM interpretation. Identify the surface
+  expression (11) with that divergence and justify the allowed endpoint
+  data. Cells have volume $V$ for $V>0$.
+* Exact (35) on the homogeneous affine histories of the unit cell,
+  a positive time interval, linear rotations and an involutive reversal
+  fixing the background, the spatial metric law and preservation of
+  zero multiplier variations. The signed one-form argument uses
+  variable endpoint data. Invariance up to a total derivative on one
+  fixed-endpoint class alone does not supply that argument.
+* P6 on constant pure momentum variations, P8 on every nonzero
+  unshifted bath ray and local $C^1$ branch through zero satisfying
+  the zero-velocity equation, and P9 for the explicit trace and
+  trace-free `spinBlock` determinants. The inverse function theorem
+  provides a branch. Justify the identification of these tests with
+  (24)–(26) and the corrected coefficients after (87).
+
+**Next steps in dependency order**
+
+1. Use [ADMConstraints.lean](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstraints.lean)
+   and [ADMTranslations.lean](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslations.lean)
+   to pass from unrestricted homogeneous variations to the canonical
+   slice. `drop_multipliers` applies the static Euler equation and the
+   translation-generator identity at the background. Alternatively,
+   `eliminate` takes canonical stationarity and equality of regulated
+   static actions near the background after adding each unit shift
+   with the canonical fields unchanged. Derive one of these translation
+   laws from P2 and the canonical field action. The unit-shift test
+   requires justification of the canonical pullback and the cell and
+   endpoint terms. The tests are alternatives. Neither is established
+   here solely by rotation invariance.
+2. [ADMSpin.lean](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSpin.lean)
+   uses an integrable linear group action and normalized left-invariant
+   measure. `split_bulk` separates the invariant and residual terms of
+   the quadratic integrand. `scalar_metric` and `scalar_momentum`
+   identify the trace and trace-free components under rotations covering
+   SO(3). Instantiate the action and integration hypotheses. Show that
+   projection commutes with time differentiation on admissible histories.
+   The residual bath may contain other spins. Construct the spin-2
+   environmental projector, prove orthogonality to the discarded spins,
+   and obtain canonical bath and metric lifts compatible with rotations
+   and reversal. The two-element time average alone does not prove this.
+3. Compose the two preceding results with the canonical reduction for
+   each retained spin. Keep the joint theorem as a separate result.
+   The original implication from the full premise list is open.
+   No counterexample to that implication is claimed.
+
 ## Physical and mathematical inputs
 
 * **Model and background, (9)–(15), (24)–(26).** The physical model is local,
@@ -192,10 +254,10 @@ obligations for the ADM field theory.
 | Location | What remains to be proved or constructed |
 | --- | --- |
 | §§I–III, (1)–(31) | Instantiate the pointwise density with the fields and spatial derivatives, including the metric and environmental canonical potential. Identify the regulated bulk integral and boundary terms on admissible histories, derive the first-variation and boundary limits (28)–(31) including temporal endpoints, and justify the homogeneous volume scaling and localized differentiations. |
-| §IV.B, Appendix A | Instantiate the finite monomial expansion with those densities. Prove that the spatial jet integrals used in `JetAverage` vanish by integration by parts, that the averages commute with time derivatives and that each boundary flux satisfies the decay and area hypotheses. Derive (42) for the constraints from the background and translation generator. The convergence proof uses exhaustion, without the sharp tail rate in (A7). |
+| §IV.B, Appendix A | Instantiate the finite monomial expansion with those densities. Prove that the spatial jet integrals used in `JetAverage` vanish by integration by parts, that the averages commute with time derivatives and that each boundary flux satisfies the decay and area hypotheses. Discharge the background and translation inputs to the two proofs of (42) described above. The convergence proof uses exhaustion, without the sharp tail rate in (A7). |
 | §IV.A,C,D, Appendix B | Restrict the regulated symmetry to the affine tests, construct the invariant bath subspace using the averaged shear (B11)–(B12), and instantiate the real spin and helicity actions and character identities. Verify the little-group action on the paired jet insertion. Treat (B13)–(B15) for the alternative group hypotheses. Derive the paired Plancherel formula including the Jacobian, the complete half-space action and the integrated static test. |
 | §V, Appendix C | Supply the full Poisson-gauge map, the Einstein–Hilbert expansion through (79), the spin and TT bases and the derivative identifications in (C1)–(C11). Check which momentum variables are held fixed in each derivative. Construct the measure and direct integral in (73)–(74). |
-| §VI.C, footnote 11 | Identify the unprojected polynomial matrices with `ADMJets`, including the common momentum coordinates and both homogeneous P9 column identifications. Construct the real-field branch and prove the limit and pairing statements of `LocalModel.Analysis`. Construct the canonical metric and bath layout and verify its symmetry and inclusion tests. Prove measurability of the oscillator bases for direct integration. |
+| §VI.C, footnote 11 | `ADMField.localized` uses the concrete momentum, bath and full polynomial symbols. Derive their action on actual Fourier transforms of the field jets, including normalization, and identify the corrected homogeneous P9 tests. Construct the real-field branch and prove the limit and pairing statements of `LocalModel.Analysis`. Construct the canonical metric and bath layout and verify its symmetry and inclusion tests. Prove measurability of the oscillator bases for direct integration. |
 | Appendix D | Supply the differentiable action of spatial linear maps on the complete background, covariance of the static field equations, their derivative blocks and the right inverse of the coordinate map on symmetric tensors. If external data are prescribed as in (D3), covariance may fail. The theorem does not infer cancellation in that setting. |
 | §VII | Justify the change of variables in the full constrained action and construct the needed trajectories. Instantiate (111) in every sector, including the inherited scalar and vector constraints. Show that the pointwise Fourier identities induce the smeared equation used by `Position.reconstruct` and establish the required regularity of the frequency multipliers and spatial kernels. The ordinary convolution theorem is restricted to Schwartz kernels. The Laplacian calculation allows tempered distributions. |
 | §VIII.A–B | Construct the smeared symplectic and Poisson spaces in (121)–(128), run the constraint algorithm (129)–(132), remove residual gauge freedom and prove the required inverse exists for a given environment. Construct a reduced Weyl representation and its domain. Supply the operator Hamiltonian, its evolution and the passage from the Dirac equations to the weak coupled system. `quadratic_commutator` treats finite polynomials and `weak_gle` eliminates a finite bath in each probed equation. |
@@ -281,9 +343,11 @@ to the stationary frame.
   stationarity and hence with every momentum by projected span.
   Full nonsingularity and quotient independence force it to vanish.
 
-The physical derivative operators must still be shown to produce
-these insertions with the same homogeneous coordinates and the
-correct Fourier normalization. Almost-everywhere inversion alone
+`ADMField.jets_constant` and `insert_eq` match the homogeneous fields.
+`momentum_symbol`, `fixed_P`, `fixed_Z` and `eval_multi` construct the
+polynomial insertions and evaluate their real derivative factors. The
+Schwartz-field Fourier derivative and integral identities still need
+to be connected with the correct Fourier normalization. Almost-everywhere inversion alone
 does not give a Schwartz multiplier for the inverse or a differentiable
 fixed-velocity branch.
 
