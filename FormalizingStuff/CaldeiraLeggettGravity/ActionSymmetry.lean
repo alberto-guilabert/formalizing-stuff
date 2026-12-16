@@ -73,8 +73,9 @@ variable {M C B : Type} [Fintype B] [DecidableEq B] (F : Frame E M C B)
 
 /-- Before imposing the canonical law, allow all four bath submatrices.
 The only representation input here is preservation of the bath subspace. -/
-theorem time_point {H : E → ℝ} {θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ} {T : E →ₗ[ℝ] E} {a b : ℝ}
-    (symm : AffineSymmetry H θ T (-1) a b) (ab : a < b) (hc : Continuous H)
+theorem time_point_of_signed {θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ} {T : E →ₗ[ℝ] E}
+    (signed : ∀ q p u v, (-1 : ℝ) * θ (T (F.bath q p)) (T (F.bath u v)) =
+      θ (F.bath q p) (F.bath u v))
     (sq : ∀ x, T (T x) = x)
     (canonical : ∀ q p u v, θ (F.bath q p) (F.bath u v) = p ⬝ᵥ u)
     (A L N D : Matrix B B ℝ)
@@ -83,7 +84,7 @@ theorem time_point {H : E → ℝ} {θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ} {T : E
   have pres (q p : B → ℝ) (l : Empty → ℝ) (u v : B → ℝ) (dl : Empty → ℝ) :
       (N *ᵥ q + D *ᵥ p + (0 : Matrix B Empty ℝ) *ᵥ l) ⬝ᵥ
       (A *ᵥ u + L *ᵥ v + (0 : Matrix B Empty ℝ) *ᵥ dl) = (-1 : ℝ) * (p ⬝ᵥ u) := by
-    have e := symm.signed ab hc (F.bath q p) (F.bath u v)
+    have e := signed q p u v
     rw [blocks, blocks, canonical, canonical] at e
     simp only [zero_mulVec, add_zero]
     linarith only [e]
@@ -101,6 +102,17 @@ theorem time_point {H : E → ℝ} {θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ} {T : E
   refine ⟨ha, fun q p => ?_⟩
   rw [act, hd, Matrix.inv_eq_left_inv ha, neg_one_smul, neg_mulVec]
 
+/-- Before imposing the canonical law, allow all four bath submatrices.
+The only representation input here is preservation of the bath subspace. -/
+theorem time_point {H : E → ℝ} {θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ} {T : E →ₗ[ℝ] E} {a b : ℝ}
+    (symm : AffineSymmetry H θ T (-1) a b) (ab : a < b) (hc : Continuous H)
+    (sq : ∀ x, T (T x) = x)
+    (canonical : ∀ q p u v, θ (F.bath q p) (F.bath u v) = p ⬝ᵥ u)
+    (A L N D : Matrix B B ℝ)
+    (blocks : ∀ q p, T (F.bath q p) = F.bath (A *ᵥ q + L *ᵥ p) (N *ᵥ q + D *ᵥ p)) :
+    A * A = 1 ∧ ∀ q p, T (F.bath q p) = F.bath (A *ᵥ q) (-(Aᵀ *ᵥ p)) := by
+  exact F.time_point_of_signed (fun q p u v => symm.signed ab hc (F.bath q p) (F.bath u v))
+    sq canonical A L N D blocks
 
 omit [DecidableEq B] in
 theorem bath_injective {θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ}
