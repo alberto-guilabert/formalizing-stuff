@@ -191,4 +191,34 @@ theorem time_normal [DecidableEq B] {d : ℕ} (D : Energy B d) (F : Flux B d)
   rw [Frame.exchange_lift, (timeFrame T).time_lift A hm hp act, hq, hp',
     one_smul, one_smul, neg_one_smul, neg_one_smul, Frame.exchange_lift]
 
+omit sq law in
+/-- Every variation of the canonical variables at fixed lapse and shift
+has coordinates in the constructed frame. -/
+theorem covers (x : State B) (hl : lapseShift x = 0) :
+    ∃ h q π p, (timeFrame T).lift h q π p = x := by
+  let h := metric x
+  let y := x - evenMetric T h
+  let π := momentum y + (graph T)ᵀ *ᵥ impulse y
+  let z := y - gravity B π
+  have he : lapseShift (evenMetric T h) = 0 := by
+    change (2 : ℝ)⁻¹ • ((0 : Fin 4 → ℝ) + lapseShift (T (geometry B h))) = 0
+    rw [l _ rfl, add_zero, smul_zero]
+  have hz : lapseShift z = 0 := by
+    change lapseShift x - lapseShift (evenMetric T h) - 0 = 0
+    rw [hl, he, sub_zero, sub_zero]
+  have hm : metric z = 0 := by
+    change h - metric (evenMetric T h) - 0 = 0
+    rw [even_value T geom, sub_self, sub_zero]
+  have ho (u) : theta B z (evenMetric T u) = 0 := by
+    unfold z
+    rw [map_sub, LinearMap.sub_apply, test_even T geom y, theta_gravity, even_value T geom]
+    exact sub_self _
+  have hb := recover_bath T geom z hz hm ho
+  refine ⟨h, position z, π, impulse z, ?_⟩
+  calc
+    _ = evenMetric T h + gravity B π + (timeFrame T).bath (position z) (impulse z) := by
+      simp only [Frame.lift, Frame.bath, timeFrame]
+      abel
+    _ = x := by rw [← hb]; unfold z y; abel
+
 end FormalizingStuff.CaldeiraLeggettGravity.ADMField
