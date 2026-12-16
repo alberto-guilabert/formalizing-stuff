@@ -1,6 +1,7 @@
 module
 
 public import FormalizingStuff.CaldeiraLeggettGravity.TensorCoordinates
+import Mathlib.Tactic.Linarith
 
 /-! # The two homogeneous kinetic tests of P9
 
@@ -88,5 +89,64 @@ theorem RotationData.full (rot : RotationData e D b A)
     simpa [Y, ht] using tr
   unfold X at eq
   rw [← e.right u, eq, map_zero]
+
+variable {E₀ M N B : Type} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀]
+    [Fintype N] [DecidableEq N] [DecidableEq M] [DecidableEq B]
+
+omit [DecidableEq C] [Fintype C] in
+/-- The homogeneous Hessian may be computed on a smaller space of
+constant fields and with a volume factor in front of the Hamiltonian. -/
+theorem homogeneous_pullback (D : ADM E V) (j : E₀ →L[ℝ] E) (vol : ℝ)
+    (x u v : E₀) : hessian (fun y => vol * D.energy (j y)) x u v =
+      vol * hessian D.energy (j x) (j u) (j v) := by
+  let H := fun y => vol * D.energy (j y)
+  have h : ContDiffAt ℝ 2 H x := (contDiff_const.mul (D.smooth.comp j.contDiff)).contDiffAt
+  have diag (w) : hessian H x w w = vol * hessian D.energy (j x) (j w) (j w) := by
+    rw [← line h, ← line D.smooth.contDiffAt]
+    let f := fun t : ℝ => D.energy (j x + t • j w)
+    have he : (fun t : ℝ => H (x + t • w)) = fun t => vol * f t := by
+      ext t
+      simp [H, f]
+    rw [he, show deriv (fun t => vol * f t) = fun t => vol * deriv f t from
+      funext fun _ => deriv_const_mul_field vol, deriv_const_mul_field]
+  have add := diag (u + v)
+  simp only [map_add, add_apply] at add
+  rw [Variation.symmetric h v u, Variation.symmetric D.smooth.contDiffAt (j v) (j u),
+    diag u, diag v] at add
+  change hessian H x u v = _
+  linarith only [add]
+
+omit [DecidableEq C] in
+/-- Transport the retained P9 test of a homogeneous frame into the common
+jet coordinates. Only the momentum columns have to match. The map j
+inserts constant fields into the jets, so it need not be onto. -/
+theorem kineticTest.of_frame {D : ADM E V} {A : (C → ℝ) →ₗ[ℝ] E}
+    {basis : (U → ℝ) →ₗ[ℝ] Tensor}
+    (F : Frame E₀ M N B) (j : E₀ →L[ℝ] E) (vol : ℝ) (x : E₀)
+    (changeBasis : (U → ℝ) ≃ₗ[ℝ] (N → ℝ))
+    (columns : ∀ u, j (F.momentum (changeBasis u)) = A (e.read (basis u)))
+    (p9 : IsUnit (F.even (hessian (fun y => vol * D.energy (j y)) x)).K.det) :
+    kineticTest e D (j x) A basis := by
+  let R := A.comp (e.read.comp basis)
+  let K := Frame.block (hessian D.energy (j x)) R R
+  let K₀ := (F.even (hessian (fun y => vol * D.energy (j y)) x)).K
+  have pair (v u) : changeBasis v ⬝ᵥ K₀ *ᵥ changeBasis u = vol * (v ⬝ᵥ K *ᵥ u) := by
+    unfold K₀ K
+    rw [Frame.even, Frame.pairing, Frame.pairing, homogeneous_pullback, columns, columns]
+    rfl
+  suffices ∀ u, K *ᵥ u = 0 → u = 0 by
+    apply (Matrix.isUnit_iff_isUnit_det _).mp
+    apply Matrix.mulVec_injective_iff_isUnit.mp
+    intro u v he
+    exact sub_eq_zero.mp (this (u - v) (by rw [mulVec_sub, he, sub_self]))
+  intro u hu
+  have hi := Matrix.mulVec_injective_iff_isUnit.mpr ((Matrix.isUnit_iff_isUnit_det K₀).mpr p9)
+  apply changeBasis.injective
+  apply hi
+  rw [map_zero, mulVec_zero]
+  funext i
+  have eq := pair (changeBasis.symm (Pi.single i 1)) u
+  rw [changeBasis.apply_symm_apply, single_one_dotProduct, hu, dotProduct_zero, mul_zero] at eq
+  exact eq
 
 end FormalizingStuff.CaldeiraLeggettGravity.FourierStability.SpatialMomentum

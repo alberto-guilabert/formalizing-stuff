@@ -10,6 +10,7 @@ public import FormalizingStuff.CaldeiraLeggettGravity.Fourier
 public import FormalizingStuff.CaldeiraLeggettGravity.GaugeRegularity
 public import FormalizingStuff.CaldeiraLeggettGravity.Homogeneous
 public import FormalizingStuff.CaldeiraLeggettGravity.HomogeneousReduction
+public import FormalizingStuff.CaldeiraLeggettGravity.LittleGroup
 public import FormalizingStuff.CaldeiraLeggettGravity.LocalizedVariation
 public import FormalizingStuff.CaldeiraLeggettGravity.LocalizedReduction
 public import FormalizingStuff.CaldeiraLeggettGravity.PointTransform
