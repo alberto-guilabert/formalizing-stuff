@@ -1,0 +1,141 @@
+module
+
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMIdentification
+
+/-! # A canonical bath complement for homogeneous time reversal
+
+Average the metric lift under the involution. Its environmental position
+component fixes the dual momentum correction in (B12). Work on the full
+homogeneous canonical space with lapse and shift variations set to zero.
+-/
+
+@[expose] public section
+noncomputable section
+open Matrix
+namespace FormalizingStuff.CaldeiraLeggettGravity.ADMField
+
+variable {B : Type} [Fintype B] (T : State B →ₗ[ℝ] State B)
+
+def evenMetric : Metric →ₗ[ℝ] State B :=
+  (2 : ℝ)⁻¹ • (geometry B + T.comp (geometry B))
+
+def positionMap (B : Type) : State B →ₗ[ℝ] (B → ℝ) where
+  toFun := position
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+def impulseMap (B : Type) : State B →ₗ[ℝ] (B → ℝ) where
+  toFun := impulse
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+def graph := LinearMap.toMatrix' ((positionMap B).comp (evenMetric T))
+
+omit [Fintype B] in
+theorem graph_apply (h) : graph T *ᵥ h = position (evenMetric T h) :=
+  LinearMap.toMatrix'_mulVec _ _
+
+def timeFrame : Frame (State B) (Fin 6) (Fin 6) B where
+  metric := evenMetric T
+  momentum := gravity B
+  position :=
+    { toFun := fun q => state 0 0 0 q 0
+      map_add' := by intro u v; funext i; rcases i with i | i | i | i | i <;> simp [state]
+      map_smul' := by intro a u; funext i; rcases i with i | i | i | i | i <;> simp [state] }
+  impulse :=
+    { toFun := fun p => state 0 0 (-(graph T)ᵀ *ᵥ p) 0 p
+      map_add' := by
+        intro u v
+        funext i
+        rcases i with i | i | i | i | i <;> simp [state, mulVec_add]
+      map_smul' := by
+        intro a u
+        funext i
+        rcases i with i | i | i | i | i <;> simp [state, mulVec_smul] }
+
+theorem time_bath (q p) :
+    (timeFrame T).bath q p = state 0 0 (-((graph T)ᵀ *ᵥ p)) q p := by
+  funext i
+  rcases i with i | i | i | i | i <;> simp [Frame.bath, timeFrame, state, neg_mulVec]
+
+theorem canonical (q p u v) :
+    theta B ((timeFrame T).bath q p) ((timeFrame T).bath u v) = p ⬝ᵥ u := by
+  rw [time_bath, time_bath]
+  change (-((graph T)ᵀ *ᵥ p)) ⬝ᵥ 0 + p ⬝ᵥ u = _
+  rw [dotProduct_zero, zero_add]
+
+omit [Fintype B] in
+theorem even_fixed (sq : ∀ x, T (T x) = x) (h) :
+    T (evenMetric T h) = evenMetric T h := by
+  simp only [evenMetric, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
+    map_smul, map_add, sq]
+  rw [add_comm]
+
+variable (geom : ∀ x, metric (T x) = metric x)
+include geom
+
+omit [Fintype B] in
+theorem even_value (h) : metric (evenMetric T h) = h := by
+  change (2 : ℝ)⁻¹ • (h + metric (T (geometry B h))) = h
+  rw [geom, show metric (geometry B h) = h from rfl, ← two_smul ℝ, inv_smul_smul₀ (by norm_num)]
+
+theorem test_even (x : State B) (h : Metric) :
+    theta B x (evenMetric T h) = (momentum x + (graph T)ᵀ *ᵥ impulse x) ⬝ᵥ h := by
+  rw [theta_apply, even_value T geom, add_dotProduct, dotProduct_comm ((graph T)ᵀ *ᵥ _),
+    dotProduct_transpose_mulVec, graph_apply]
+
+/-- The corrected bath is the kernel of the canonical tests against
+the even metric lift inside the fixed-geometry variations. -/
+theorem recover_bath (x : State B) (hl : lapseShift x = 0) (hm : metric x = 0)
+    (orth : ∀ h, theta B x (evenMetric T h) = 0) :
+    x = (timeFrame T).bath (position x) (impulse x) := by
+  rw [time_bath]
+  refine state_ext hl hm ?_ rfl rfl
+  change momentum x = -((graph T)ᵀ *ᵥ impulse x)
+  apply eq_neg_of_add_eq_zero_left
+  funext i
+  have h := orth (Pi.single i 1)
+  rw [test_even T geom, dotProduct_single_one] at h
+  exact h
+
+variable (sq : ∀ x, T (T x) = x) (l : ∀ x, lapseShift x = 0 → lapseShift (T x) = 0)
+    (law : ∀ x y, (-1 : ℝ) * theta B (T x) (T y) = theta B x y)
+include sq l law
+
+theorem bath_preserved (q p) :
+    let y := T ((timeFrame T).bath q p)
+    y = (timeFrame T).bath (position y) (impulse y) := by
+  apply recover_bath T geom
+  · apply l
+    rw [time_bath]
+    rfl
+  · rw [geom, time_bath]
+    rfl
+  · intro h
+    have he := law ((timeFrame T).bath q p) (evenMetric T h)
+    rw [even_fixed T sq, test_even T geom ((timeFrame T).bath q p), time_bath] at he
+    change -1 * theta B (T _) _ = (-((graph T)ᵀ *ᵥ p) + (graph T)ᵀ *ᵥ p) ⬝ᵥ h at he
+    rw [neg_add_cancel, zero_dotProduct, neg_one_mul, neg_eq_zero] at he
+    rw [time_bath]
+    exact he
+
+/-- Obtain the bath involution needed for the parity exchange without
+assuming the bath subspace or the four transformation blocks. -/
+theorem bath_reversal [DecidableEq B] :
+    ∃ A : Matrix B B ℝ, A * A = 1 ∧ ∀ q p,
+      T ((timeFrame T).bath q p) = (timeFrame T).bath (A *ᵥ q) (-(Aᵀ *ᵥ p)) := by
+  let F := timeFrame T
+  let Q := (positionMap B).comp T
+  let P := (impulseMap B).comp T
+  let block := fun (f : State B →ₗ[ℝ] (B → ℝ)) (j : (B → ℝ) →ₗ[ℝ] State B) =>
+    LinearMap.toMatrix' (f.comp j)
+  refine ⟨block Q F.position, F.time_point_of_signed
+    (fun q p u v => law _ _) sq (canonical T) _ (block Q F.impulse)
+      (block P F.position) (block P F.impulse) ?_⟩
+  intro q p
+  have he := bath_preserved T geom sq l law q p
+  change T (F.bath q p) = F.bath (Q (F.bath q p)) (P (F.bath q p)) at he
+  simp only [block, LinearMap.toMatrix'_mulVec, LinearMap.comp_apply]
+  simpa only [Frame.bath, map_add] using he
+
+end FormalizingStuff.CaldeiraLeggettGravity.ADMField
