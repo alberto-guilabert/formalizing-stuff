@@ -2,7 +2,7 @@
 
 Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/abs/2612.14761v2), revised 14 December 2026. Equation numbers refer to [version 2](https://arxiv.org/pdf/2612.14761v2).
 
-**Partial formalization.** Lean derives B1–B3 and the Caldeira–Leggett reduction in a supplied homogeneous spin chart and in compatible localized charts almost everywhere. The remaining task is to construct these charts and discharge the field and limit hypotheses from P1–P9 and M1–M9. The original implication is open.
+**Partial formalization.** Lean derives B1–B3 and the Caldeira–Leggett reduction in a supplied homogeneous spin chart. For a common ADM jet model, Lean now constructs the retained momentum coordinates and stationary localized frame almost everywhere given the symmetry, canonical and analytic tests below. Deriving those tests and the physical jet insertions from P1–P9 and M1–M9 remains open. The original implication is open.
 
 ## Formalization progress
 
@@ -16,7 +16,7 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 | Overall formalization roadmap (weighted milestone score) | `████████████░░░░░░░░` 60% |
 | End-to-end implications from the original hypotheses (Section 1) | `░░░░░░░░░░░░░░░░░░░░` 0/5 closed |
 
-**5,316 lines of Lean 4** · 43 gravity modules · 972 declarations audited · 6,788 Lake build jobs passed · no proof placeholders or custom axioms in the audited declarations. Final kernel replay remains pending confirmation (see Section 4).
+**6,840 lines of Lean 4** · 54 gravity modules · 1,379 declarations audited · 6,810 Lake build jobs passed · no proof placeholders or custom axioms in the audited declarations. Kernel replay passed for all 56 project modules (Section 4).
 
 <details>
 <summary>How the progress estimate is calculated</summary>
@@ -25,10 +25,10 @@ This is a transparent **roadmap indicator, not a percentage of the paper proved*
 
 | Milestone | Score | Scope or remaining gap |
 | --- | ---: | --- |
-| Local ADM and Hessian | 0.5 | Pointwise result checked; regulated field action and limits open |
-| Homogeneous reduction | 0.5 | Supplied frames; physical chart and symmetry identification open |
-| Localized reduction | 0.5 | Compatible charts a.e.; field-level analytic interface open |
-| Poisson-gauge auxiliary regularity | 0.5 | Longitudinal criterion checked; zero-mode and chart identification open |
+| Local ADM and Hessian | 0.5 | Pointwise result and regulated static histories checked. General variations and boundary limits remain open |
+| Homogeneous reduction | 0.5 | P9 transported through homogeneous jet coordinates. Physical frames and symmetry tests remain open |
+| Localized reduction | 0.5 | Stationary frames constructed a.e. from projector and layout tests. Analytic interface open |
+| Poisson-gauge auxiliary regularity | 0.5 | Both zero-mode copies and chart block identified in the common ADM model. Physical symbol and homogeneous P9 columns still to instantiate |
 | Finite-sector canonical CL reduction | 1 | Checked under P9 and B1–B3 |
 | Finite-sector classical GLE | 1 | Checked under P9 and B1–B4 for admissible trajectories |
 | Vacuum matching and homogeneous cancellation | 0.5 | Conditional results; matching prescription and static covariance inputs |
@@ -105,11 +105,16 @@ flowchart TD
     H["Original hypotheses: H_P and H_M (P1–P9, M1–M9)"]
     A["Local ADM second variation (30) and Hessian blocks (87)"]
     HI["Homogeneous inputs: covering spin frames, canonical bath, off-shell action symmetry and (26)"]
-    LI["Localized inputs: compatible charts, auxiliary inverse, real Schwartz fields, fixed-velocity branches, cell-limit derivatives, Fourier identities and static symmetry"]
-    RI["Longitudinal regularity inputs: polynomial symbol, homogeneous spin-2 covariance and injectivity"]
-    AR["Longitudinal splitting and a.e. auxiliary-block invertibility"]
+    LI["Localized inputs: field analysis, P8, static symmetry, metric and canonical bath tests"]
+    RI["Common ADM Hessian and polynomial jets, regulated static rotation tests and homogeneous P9 columns"]
+    Z["Both real copies at zero, SO(3) covariance and spin-2 injectivity"]
+    FK["Full momentum determinant polynomial is nonzero"]
+    AR["Longitudinal auxiliary block invertible a.e."]
+    PI["Little-group action on jets and character idempotence"]
+    PR["Projected trace and TT coordinates, span and independence"]
+    SC["Stationary chart with retained kinetic test and reversal"]
     HC["Homogeneous reduction in a supplied spin chart"]
-    LC["Localized reduction in every compatible chart, a.e."]
+    LC["Localized reduction for all tested layouts, a.e."]
     B["B1–B3 in the supplied sector: quadratic Hamiltonian, parity and fixed-geometry stability"]
     C["Canonical Caldeira–Leggett Hamiltonian (105–107)"]
     D["B4: projected Hamiltonian solution and canonical two-form"]
@@ -122,12 +127,21 @@ flowchart TD
 
     H -.->|Instantiate regulated field action and boundary limits| A
     A -.->|Construct physical frames and symmetry tests| HI
-    A -.->|Construct charts and discharge analytic interface| LI
-    A -.->|Identify zero mode and derive covariance and injectivity from P9| RI
-    RI -->|SpatialMomentum.regular_of_covariance| AR
-    AR -.->|Identify with chart auxiliary block| LI
+    A -.->|Derive analytic and canonical tests| LI
+    A -.->|Realize jets and restrict symmetries to homogeneous fields| RI
+    H -.->|Identify the action and characters| PI
+    RI -->|zero_kinetic and spinTwo_injective| Z
+    Z -->|With trace P9 via RotationData.full| FK
+    Z -->|regular_of_covariance and chart_auxiliaryK| AR
+    PI -->|LittleGroup.of_symbol| PR
+    FK -->|Injective momentum insertion a.e.| PR
+    PR -->|Layout.Tests.raw| SC
+    AR -->|Stationary elimination| SC
+    FK -->|Spin.retained| SC
+    LI -->|Canonical tests and static invariance| SC
     HI -->|Frame.homogeneous_reduction| HC
-    LI -->|LocalModel.reduction and auxiliary elimination| LC
+    SC -->|LocalModel.physical_reduction| LC
+    LI -->|Fixed-velocity positivity| LC
     HC --> B
     LC --> B
     B -->|P9| C
@@ -142,11 +156,11 @@ flowchart TD
 
     classDef checked stroke:#2da44e,stroke-width:2px;
     classDef pending stroke:#bf8700,stroke-width:2px,stroke-dasharray:5 3;
-    class A,AR,HC,LC,B,C,L checked;
-    class H,HI,LI,RI,D,M,F,Q,T,V pending;
+    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L checked;
+    class H,HI,LI,RI,PI,D,M,F,Q,T,V pending;
 ```
 
-**Legend.** Solid arrows are checked implications under the displayed inputs; dashed arrows mark unresolved field-to-sector derivations or additional inputs needed for downstream conditional results. Green nodes denote checked results under their hypotheses, not unconditional consequences of the original field theory. Amber nodes mark outstanding inputs or results with unresolved links. The homogeneous and localized paths give sector results in their respective settings; they do not by themselves establish existence or measurable selection of the physical charts. In particular, P9 concerns the retained kinetic block, and its connection to the longitudinal auxiliary block is not yet established. Incoming prerequisites are joint where the theorem requires both (for example, the CL reduction and B4 for the Langevin law).
+**Legend.** Solid arrows denote checked implications with the indicated inputs. Dashed arrows mark open derivations or additional downstream inputs. Green nodes denote conditional results and amber nodes mark unresolved inputs or links. Multiple incoming prerequisites are used together where required. The homogeneous spin-2 test enters the longitudinal proof through the common zero mode. The full determinant also uses the homogeneous trace test. The localized retained matrix is computed after stationary elimination. Measurable selection of frames remains open.
 
 ### Detailed dependency table
 
@@ -154,7 +168,9 @@ flowchart TD
 | --- | --- | --- |
 | Smooth local ADM density, static background, unit lapse and zero shift | Pointwise second variation (30) and block extraction | Regulated field action, boundary estimates and passage to the limit |
 | Homogeneous momentum frames and canonical bath, off-shell action symmetry, (26) and P9 | B1–B3 and the reduction in the chosen spin | Construct the charts from rotations and the ADM fields |
-| Real Schwartz fields, localized (26), analytic identities, polynomial symbols and static field symmetry | Positivity on the full fixed-velocity space and reduction for compatible charts almost everywhere | Differentiate through the cell limit, prove the Fourier identities and construct the gauge-fixed charts |
+| Common homogeneous and paired ADM Hessian, regulated rotational symmetry on momentum rays, and homogeneous P9 in matching coordinates | Nonzero full determinant polynomial and a.e. invertibility of the longitudinal block used by `Chart.auxiliaryK` | Instantiate the field jets and the two homogeneous momentum maps, including the rotation law |
+| Compatible momentum projector, metric and bath layout tests and the preceding determinant results | Trace and TT momentum coordinates, stationary frame, retained nondegeneracy and reversal | Construct the jet representation and canonical bath embedding and establish the one-form test |
+| Real Schwartz fields, localized (26), analytic identities, polynomial symbols and static field symmetry | Positivity on the full fixed-velocity space and reduction for compatible charts almost everywhere | Differentiate through the cell limit, prove the Fourier identities and identify the gauge-fixed field embedding |
 | Smooth projected Hamiltonian solution and canonical two-form | All fields of `MotionAt` and the Langevin equation | Derive the projected solutions and constraints from field evolution |
 
 ### Main checked implication
@@ -172,7 +188,8 @@ $$
 
 * [`Frame.homogeneous_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean) starts with a nonlinear density and a canonical chart before the parity exchange. It requires momentum frames covering the full homogeneous metric momentum space. It derives invertibility there from P9, solves the nonlinear velocity equation, transfers (26) through the rotation projector, and constructs a canonical parity chart.
 * [`FourierStability.LocalModel.reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedReduction.lean) starts with the localized volume limit and the analytic interface in [`LocalModel.Analysis`](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedVariation.lean). It uses one unprojected polynomial symbol and a static integral identity for real Schwartz fields. Almost everywhere, **every compatible chart** admits the reduction. This quantifier does not establish existence or measurable selection of the charts.
-* Both results conclude [`Frame.Connected`](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean). It contains the actual second derivative, transformation law, four parity zeros, symmetric blocks, fixed-geometry positivity, and one oscillator transformation for all phase points. The parity exchange has the endpoint term computed in [`Exchange.potential`](../../FormalizingStuff/CaldeiraLeggettGravity/Parity.lean). The subsequent transformation preserves the one-form exactly.
+* [`FourierStability.LocalModel.physical_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/PhysicalFrame.lean) specializes the localized proof to `ADMJets`. It constructs momentum columns from a compatible projection, solves the auxiliary equations and proves the retained kinetic test. The input `Layout.Tests` concerns the raw spin representation, metric and bath embeddings, their symmetries and the signed canonical one-form. A single exceptional set works for all choices of sector dimensions at each wavevector. [`SpatialMomentum.LittleGroup.of_symbol`](../../FormalizingStuff/CaldeiraLeggettGravity/LittleGroup.lean) supplies the projection and its intertwining law from the rotation action at fixed wavevector and character idempotence.
+* These reductions conclude [`Frame.Connected`](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean). It contains the actual second derivative, transformation law, four parity zeros, symmetric blocks, fixed-geometry positivity, and one oscillator transformation for all phase points. The parity exchange has the endpoint term computed in [`Exchange.potential`](../../FormalizingStuff/CaldeiraLeggettGravity/Parity.lean). The subsequent transformation preserves the one-form exactly.
 * [`Frame.Connected.dynamics`](../../FormalizingStuff/CaldeiraLeggettGravity/Transport.lean) constructs the Langevin law for existing projected solutions. `linearize` differentiates the Hamiltonian equation of a differentiable family in finite dimensions. `Solution.motion` uses the original linearized variational law and regularity of the projected trajectory to construct `MotionAt`, including integrability. Existence of these trajectories is a separate question.
 
 The central remaining classical obligation is
@@ -209,6 +226,10 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 | (46)–(52), (61)–(65), (89), App. B | Polarization, projector orthogonality consequences, symmetry averaging and point transformations | [Symmetry](../../FormalizingStuff/CaldeiraLeggettGravity/Symmetry.lean), [PointTransform](../../FormalizingStuff/CaldeiraLeggettGravity/PointTransform.lean) |
 | (54)–(57), note 9, (C4)–(C11) | Real Fourier coordinates, paired products, localization and derivative symbols | [Fourier](../../FormalizingStuff/CaldeiraLeggettGravity/Fourier.lean) |
 | (66)–(70), Table I | Trace, longitudinal and TT splitting, spin-2 scalar action and regularity of the eliminated momenta | [Longitudinal](../../FormalizingStuff/CaldeiraLeggettGravity/Longitudinal.lean), [SpinTwo](../../FormalizingStuff/CaldeiraLeggettGravity/SpinTwo.lean) |
+| (9), (35), (87), P9 | Static cell action, kinetic covariance, Cartesian coordinates and transport of the two homogeneous P9 tests | [RegulatedAction](../../FormalizingStuff/CaldeiraLeggettGravity/RegulatedAction.lean), [KineticCovariance](../../FormalizingStuff/CaldeiraLeggettGravity/KineticCovariance.lean), [TensorCoordinates](../../FormalizingStuff/CaldeiraLeggettGravity/TensorCoordinates.lean), [HomogeneousKinetic](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousKinetic.lean) |
+| (54)–(57), (67), note 11 | Paired zero mode, full determinant and longitudinal pullback in the ADM Hessian | [ZeroFrequency](../../FormalizingStuff/CaldeiraLeggettGravity/ZeroFrequency.lean), [PairedADM](../../FormalizingStuff/CaldeiraLeggettGravity/PairedADM.lean) |
+| (66)–(74), App. B | Little-group character projection and retained trace and TT momentum coordinates | [LittleGroup](../../FormalizingStuff/CaldeiraLeggettGravity/LittleGroup.lean), [RetainedMomentum](../../FormalizingStuff/CaldeiraLeggettGravity/RetainedMomentum.lean) |
+| (87)–(100) | Symmetries of elimination, retained kinetic test and reduction for constructed stationary frames | [StationaryFrame](../../FormalizingStuff/CaldeiraLeggettGravity/StationaryFrame.lean), [StationaryChart](../../FormalizingStuff/CaldeiraLeggettGravity/StationaryChart.lean), [PhysicalFrame](../../FormalizingStuff/CaldeiraLeggettGravity/PhysicalFrame.lean) |
 | (76)–(82), Table II, (113)–(114), (118)–(120) | Trace split, Legendre transform and matched vacuum coefficients | [Vacuum](../../FormalizingStuff/CaldeiraLeggettGravity/Vacuum.lean) |
 | (26), (87)–(92), Appendix B | Constructed Hessian, signed one-form from affine histories, canonical exchange | [Hessian](../../FormalizingStuff/CaldeiraLeggettGravity/Hessian.lean), [ActionSymmetry](../../FormalizingStuff/CaldeiraLeggettGravity/ActionSymmetry.lean), [Parity](../../FormalizingStuff/CaldeiraLeggettGravity/Parity.lean) |
 | (24)–(26), (98)–(100) | Nonlinear velocity equation and homogeneous transfer | [FixedGeometry](../../FormalizingStuff/CaldeiraLeggettGravity/FixedGeometry.lean), [SpinStability](../../FormalizingStuff/CaldeiraLeggettGravity/SpinStability.lean), [HomogeneousReduction](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean) |
@@ -226,13 +247,13 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 
 ## 4. Verification
 
-Local verification of proof commit `ccaa176` used Lean and Mathlib 4.36.0.
+Local verification of proof commit `28155ea` used Lean and Mathlib 4.36.0.
 
 | Check | Result |
 | --- | --- |
-| Lake build | Passed (6,788 jobs) |
-| Kernel replay | Final run pending |
-| Transitive axiom audit | Passed for 972 declarations across all 43 gravity modules |
+| Lake build | Passed (6,810 jobs) |
+| Kernel replay | Passed for all 54 gravity modules, `Basic` and the root import |
+| Transitive axiom audit | Passed for 1,379 declarations across all 54 gravity modules |
 | Proof placeholders and custom axioms | None |
 
 Run the checks from the repository root with the pinned toolchain.

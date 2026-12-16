@@ -31,7 +31,8 @@ postulate is installed as a Lean axiom.
   of the measure are required. The bilinear form may be degenerate.
 * **Sector dynamics.** The finite theorem takes symmetric matrices,
   parity and stability. The upstream theorems below compute the matrices
-  and discharge these conditions for supplied charts. P9 permits an
+  and discharge these conditions for supplied homogeneous frames and
+  for localized frames constructed from the tests below. P9 permits an
   indefinite kinetic form. Vacuum matching (108) remains a prescription.
   The cancellation in (109) uses static covariance separately.
 * **Dynamics of solutions.** `Solution.motion` constructs `MotionAt` from
@@ -85,6 +86,42 @@ obligations for the ADM field theory.
    admissible paths. The theorem constructs a branch, so the positivity
    condition cannot hold vacuously by lack of paths.
 
+### Kinetic tests shared by the two sectors
+
+1. `Regulator.action` integrates `ADM.bulk` over a cell and time
+   interval. `Regulator.static_iff` evaluates the normalized action
+   difference on constant histories. `Regulator.of_boundary` permits an
+   exact symmetry of the action including a boundary term when the
+   difference of boundary contributions divided by cell volume tends
+   to zero. This covers the static test only.
+2. `RotationData` restricts (35) to sufficiently small constant
+   momentum perturbations of the fixed background. Its second input
+   is the unmixed transformation of those rays as symmetric tensors.
+   `RotationData.bilinear` differentiates and polarizes the test.
+   `RotationData.covariance` uses trace duality to derive covariance
+   of the momentum operator. This proof needs no symmetry on arbitrary
+   positive-order jets. Establish the admissibility of these histories,
+   including any endpoint restrictions, and the transformation law in
+   the physical coordinates of Appendix B.
+3. `cartesian` is an explicit trace-isometric encoding of symmetric
+   matrices with the off-diagonal entries scaled by $\sqrt{2}$.
+   `spinZero` inserts multiples of the identity and `spinTwo_range`
+   identifies the five-dimensional trace-free parametrization.
+   `kineticTest.of_frame` transports P9 from the kinetic block of
+   a homogeneous `Frame` into these coordinates. Its hypotheses identify
+   the homogeneous Hamiltonian as a volume multiple of the ADM density
+   pulled back by a linear constant-field insertion and match the
+   momentum columns up to a linear equivalence. Construct those maps
+   for the paper's variables. In particular one must check that fixing
+   the other canonical components in these frames gives the same
+   momentum variation that enters the polynomial jet insertion.
+4. `spinTwo_injective` uses only the trace-free P9 test.
+   `RotationData.full` uses covariance and `scalar_action` to remove
+   the mixed term, then applies the trace and trace-free tests to
+   establish full homogeneous invertibility. This route does not need
+   covering character frames for the kinetic calculation. The separate
+   homogeneous stability argument still uses them.
+
 ### Localized sector
 
 1. `LocalModel.P8` is the unscaled positive limit for the regulated
@@ -112,13 +149,21 @@ obligations for the ADM field theory.
    then gives strict positivity for every nonzero environmental direction
    at almost every retained wavevector. This route bypasses the rational
    factorization input to the earlier `localized_reduction` theorem.
-4. `LocalModel.reduction` applies that result to each compatible
-   `Chart`. This still needs the actual jet insertions, the projection
-   identities, a compatible stationary gauge slice, the metric and
-   environmental transformation laws, and the static Fourier integral
-   test. Existence of a chart does not follow from its definition.
-   The conditional result is simultaneous over charts of the indicated
-   type, with no claim of measurable selection.
+4. `LocalModel.reduction_all` applies this result simultaneously to
+   every compatible `Chart`, including wave-dependent dimensions and
+   metric pairings. `LocalModel.reduction` is its fixed-dimension
+   specialization. `LocalModel.adm_reduction` constructs such charts
+   from raw sectors in the common ADM jet model.
+5. `LocalModel.physical_reduction` constructs the raw momentum frame
+   as well. The remaining `Layout` contains the metric embedding and
+   two bath amplitude maps. `Layout.Tests` asks for the spin action on
+   the inserted momenta and bath, the inclusion of these amplitudes in
+   the full symbol, the metric and momentum reversal laws, invariance
+   of the discarded subspace, and the signed canonical bath one-form
+   with an invariant bath subspace. `Frame.time_point_of_signed`
+   derives the point involution from the four unrestricted bath
+   blocks. Neither existence of these layouts nor measurable selection
+   of polarizations or oscillators is asserted.
 
 ### Scope of the intermediate hypotheses
 
@@ -127,11 +172,10 @@ obligations for the ADM field theory.
   prove the identity for the integrated form or choose an equivalent
   quadratic representative. A pointwise nonlinear identity on
   independent jets does not follow merely from an action identity.
-* `Chart.kinetic` is the retained P9 test. `Chart.auxiliaryK` and
-  the nonzero determinant polynomial in `LocalModel.reduction` refer
-  to different spaces. The longitudinal argument below and
-  `polynomial_det_ne_zero` give sufficient conditions. Identifying
-  the actual matrices is still required.
+* In the general `Chart` interface the retained test `Chart.kinetic`,
+  the auxiliary test `Chart.auxiliaryK` and the full determinant
+  polynomial are distinct. All three are derived for `ADMJets` under
+  the stated hypotheses. See the longitudinal argument below.
 * `LocalModel.P8` quantifies over the original real Schwartz
   environmental directions. The field model must show that they are
   admissible at fixed geometry. If the allowed domain is smaller, it
@@ -147,11 +191,11 @@ obligations for the ADM field theory.
 
 | Location | What remains to be proved or constructed |
 | --- | --- |
-| §§I–III, (1)–(31) | Instantiate the pointwise density with the fields and spatial derivatives, including the metric and environmental canonical potential. Construct the regulated action, derive the first-variation and boundary limits (28)–(31) including temporal endpoints, and justify the homogeneous volume scaling and localized differentiations. |
+| §§I–III, (1)–(31) | Instantiate the pointwise density with the fields and spatial derivatives, including the metric and environmental canonical potential. Identify the regulated bulk integral and boundary terms on admissible histories, derive the first-variation and boundary limits (28)–(31) including temporal endpoints, and justify the homogeneous volume scaling and localized differentiations. |
 | §IV.B, Appendix A | Instantiate the finite monomial expansion with those densities. Prove that the spatial jet integrals used in `JetAverage` vanish by integration by parts, that the averages commute with time derivatives and that each boundary flux satisfies the decay and area hypotheses. Derive (42) for the constraints from the background and translation generator. The convergence proof uses exhaustion, without the sharp tail rate in (A7). |
-| §IV.A,C,D, Appendix B | Restrict the regulated symmetry to the affine tests, construct the invariant bath subspace using the averaged shear (B11)–(B12), and instantiate the real spin and helicity projections. Treat (B13)–(B15) for the alternative group hypotheses. Derive the paired Plancherel formula including the Jacobian, the complete half-space action and the integrated static test. |
+| §IV.A,C,D, Appendix B | Restrict the regulated symmetry to the affine tests, construct the invariant bath subspace using the averaged shear (B11)–(B12), and instantiate the real spin and helicity actions and character identities. Verify the little-group action on the paired jet insertion. Treat (B13)–(B15) for the alternative group hypotheses. Derive the paired Plancherel formula including the Jacobian, the complete half-space action and the integrated static test. |
 | §V, Appendix C | Supply the full Poisson-gauge map, the Einstein–Hilbert expansion through (79), the spin and TT bases and the derivative identifications in (C1)–(C11). Check which momentum variables are held fixed in each derivative. Construct the measure and direct integral in (73)–(74). |
-| §VI.C, footnote 11 | Instantiate the unprojected polynomial matrices and prove the determinant is a nonzero polynomial, for example via the homogeneous block at zero. Construct the real-field branch and prove the limit and pairing statements of `LocalModel.Analysis`. Verify that the projected velocity tests span all retained and auxiliary directions. Prove measurability of the oscillator bases for direct integration. |
+| §VI.C, footnote 11 | Identify the unprojected polynomial matrices with `ADMJets`, including the common momentum coordinates and both homogeneous P9 column identifications. Construct the real-field branch and prove the limit and pairing statements of `LocalModel.Analysis`. Construct the canonical metric and bath layout and verify its symmetry and inclusion tests. Prove measurability of the oscillator bases for direct integration. |
 | Appendix D | Supply the differentiable action of spatial linear maps on the complete background, covariance of the static field equations, their derivative blocks and the right inverse of the coordinate map on symmetric tensors. If external data are prescribed as in (D3), covariance may fail. The theorem does not infer cancellation in that setting. |
 | §VII | Justify the change of variables in the full constrained action and construct the needed trajectories. Instantiate (111) in every sector, including the inherited scalar and vector constraints. Show that the pointwise Fourier identities induce the smeared equation used by `Position.reconstruct` and establish the required regularity of the frequency multipliers and spatial kernels. The ordinary convolution theorem is restricted to Schwartz kernels. The Laplacian calculation allows tempered distributions. |
 | §VIII.A–B | Construct the smeared symplectic and Poisson spaces in (121)–(128), run the constraint algorithm (129)–(132), remove residual gauge freedom and prove the required inverse exists for a given environment. Construct a reduced Weyl representation and its domain. Supply the operator Hamiltonian, its evolution and the passage from the Dirac equations to the weak coupled system. `quadratic_commutator` treats finite polynomials and `weak_gle` eliminates a finite bath in each probed equation. |
@@ -195,12 +239,76 @@ acts by a scalar on trace-free symmetric tensors. The scalar is nonzero
 if the restriction is injective, with no sign assumption.
 `SpatialMomentum.regular_of_covariance` combines these facts with
 `regular_on_ray` to deduce almost-everywhere invertibility of the
-longitudinal kinetic block. It remains to identify the polynomial
-zero mode with the homogeneous operator on both copies in compatible
-coordinates, derive its covariance and injectivity from the actual
-density and P9, and identify this restriction with the auxiliary block
-of each chart. This regularity argument does not require uniform
-invertibility or a global Schwartz multiplier for the inverse.
+longitudinal kinetic block. The following chain connects this criterion
+to the stationary frame.
+
+* **Full symbol.** In `ADMJets` the undifferentiated momentum
+  insertion is $A\otimes I_2$ and positive-order terms have the form
+  $\sum_i k_i P_i(k)$. The paired Hessian is the local ADM Hessian
+  tensored with $I_2$. `paired_entries` proves this for the sum of
+  two copies of the nonlinear density, used only as a Hessian
+  representative. `zero_kinetic` and `Coordinates.zero_on_pair`
+  prove $K(0)=K_0\otimes I_2$ and its action on the two real
+  tensors. `full_polynomial` now proves $\det K\ne 0$ as a
+  polynomial from full homogeneous invertibility. No pointwise
+  invertibility at every nonzero wavevector is claimed.
+* **Auxiliary block.** Write $B(k)$ for the two-copy longitudinal
+  insertion. `JetSymbol.auxiliary_block` identifies
+  $B(k)^T K(k) B(k)$ with the Hessian on the actual jet directions
+  $P(k) B(k)$. `chart_auxiliaryK` proves its invertibility almost
+  everywhere from the homogeneous spin-2 test and rotation data.
+  The longitudinal basis collapses at zero. The proof tests a
+  limiting direction on a ray, without inverting that basis at zero.
+* **Retained subspace.** `physical_perp` and `perp_physical`
+  identify the orthogonal complement of the longitudinal image
+  with the two real trace-plus-TT spaces at nonzero $k$.
+  `LittleGroup.of_symbol` constructs a compatible momentum
+  projector for rotations fixing $k$ using the jet action,
+  character idempotence on inserted momenta and full regularity.
+  `Projection.span` and `Projection.independent` prove that a basis
+  of the projected complement spans modulo the discarded momenta
+  and has independent classes. The tensor action here fixes $k$
+  and acts identically on the two copies. Other group actions
+  still require a separate verification.
+* **Stationary block.** `Layout.Tests.raw` uses these coordinates
+  and the injective full momentum insertion. `Raw.chart` applies
+  `Auxiliary.eliminate` to all four families of columns, including
+  the bath. `Spin.stationary` and `Auxiliary.time` show that
+  projection and reversal respect the stationary graph, using
+  time invariance only on compatible jets. `Spin.retained`
+  proves nonsingularity of the smaller retained block. A null
+  direction there pairs to zero with the auxiliary directions by
+  stationarity and hence with every momentum by projected span.
+  Full nonsingularity and quotient independence force it to vanish.
+
+The physical derivative operators must still be shown to produce
+these insertions with the same homogeneous coordinates and the
+correct Fourier normalization. Almost-everywhere inversion alone
+does not give a Schwartz multiplier for the inverse or a differentiable
+fixed-velocity branch.
+
+**Why the branch condition remains open.** The following symbol example
+is a mathematical check on the scope of the argument, outside the Lean
+audit. On a paired momentum space let $J$ act on each real pair by
+$(a,b)\mapsto(-b,a)$. Stack $I$ and the three first derivative
+insertions $k_i J$ to obtain $P(k)$. With jet Hessian
+$\operatorname{diag}(I,-I,-I,-I)$, the identity $J^T J=I$ gives
+
+$$
+P(k)^T G P(k)=(1-\lVert k\rVert_2^2)I .
+$$
+
+The homogeneous operator is the identity on both spins. The full and
+longitudinal tests are invertible almost everywhere, since the latter
+is $(1-\lVert k\rVert_2^2) B(k)^T B(k)$ and $B(k)$ has independent
+columns for $k\ne 0$. Nevertheless the equation
+$K(k)u(k)=e^{-\lVert k\rVert_2^2}v$ for a fixed nonzero real amplitude
+$v$ has no continuous solution. Equality almost everywhere between
+continuous functions would imply equality everywhere, which fails on
+the unit sphere. Thus a proof of the branch for the physical sources
+must use more than the zero-mode and generic determinant tests. The
+example concerns unrestricted Schwartz sources and makes no claim
+to satisfy the full paper hypotheses, including their constraints.
 
 **Meaning of the coefficients in (C7).** Check whether the derivatives
 in Appendix C are taken on the stationary graph. The distinction
