@@ -138,4 +138,87 @@ theorem bath_reversal [DecidableEq B] :
   simp only [block, LinearMap.toMatrix'_mulVec, LinearMap.comp_apply]
   simpa only [Frame.bath, map_add] using he
 
+omit l in
+/-- The entire frame pulls the canonical one-form back to Darboux form. -/
+theorem frame_pairing (h q π p u v w z) :
+    theta B ((timeFrame T).lift h q π p) ((timeFrame T).lift u v w z) =
+      π ⬝ᵥ u + p ⬝ᵥ v := by
+  let F := timeFrame T
+  have form (i j k m) : F.lift i j k m = evenMetric T i + gravity B k + F.bath j m := by
+    simp only [F, Frame.lift, Frame.bath, timeFrame]
+    abel
+  have zero (i) (y : State B) : theta B (evenMetric T i) y = 0 := by
+    have hz (x) : theta B (geometry B i) x = 0 := by
+      change (0 : Metric) ⬝ᵥ metric x + (0 : B → ℝ) ⬝ᵥ position x = 0
+      rw [zero_dotProduct, zero_dotProduct, zero_add]
+    have ht := law (geometry B i) (T y)
+    rw [sq, hz, neg_one_mul, neg_eq_zero] at ht
+    simp only [evenMetric, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
+      map_smul, map_add, hz, ht, add_zero, smul_zero]
+  have orth : theta B (F.bath q p) (evenMetric T u) = 0 := by
+    rw [test_even T geom, time_bath]
+    change (-((graph T)ᵀ *ᵥ p) + (graph T)ᵀ *ᵥ p) ⬝ᵥ u = 0
+    rw [neg_add_cancel, zero_dotProduct]
+  have hm : metric (F.bath v z) = 0 := by rw [time_bath]; rfl
+  change theta B (F.lift _ _ _ _) (F.lift _ _ _ _) = _
+  rw [form, form]
+  simp only [map_add, LinearMap.add_apply, zero, gravity_theta, theta_gravity, even_value T geom, hm,
+    dotProduct_zero, orth, zero_add, add_zero]
+  exact congrArg (π ⬝ᵥ u + ·) (canonical T q p v z)
+
+omit law in
+/-- Obtain (90) for the full homogeneous canonical variables directly
+from exact regulated time symmetry and the metric transformation law. -/
+theorem time_normal [DecidableEq B] {d : ℕ} (D : Energy B d) (F : Flux B d)
+    (s : Set FourierStability.Wave) {a b : ℝ} (ab : a < b)
+    (hs : MeasureTheory.volume.real s ≠ 0)
+    (inv : ∀ x v, action D F s a b (fun t _ => T (x + (a + b - t) • v)) =
+      action D F s a b (fun t _ => x + t • v)) :
+    ∃ X : Exchange B, ∀ h q π p,
+      T (((timeFrame T).exchange X).lift h q π p) =
+        ((timeFrame T).exchange X).lift h q (-π) (-p) := by
+  have sym := time_affine D F s a b T hs inv
+  obtain ⟨A,ha,act⟩ := bath_reversal T geom sq l (sym.signed ab (homogeneous_smooth D).continuous)
+  obtain ⟨X,hX⟩ := Exchange.exists_of_involution A ha (Or.inl (rfl : (1 : ℝ) = 1))
+  have hm (h) : T ((timeFrame T).metric h) = (timeFrame T).metric ((1 : ℝ) • h) := by
+    rw [one_smul]
+    exact even_fixed T sq h
+  have hp (π) : T ((timeFrame T).momentum π) = (timeFrame T).momentum ((-1 : ℝ) • π) := by
+    rw [neg_one_smul]
+    exact reverse_gravity ab sym sq l geom π
+  refine ⟨X, fun h q π p => ?_⟩
+  obtain ⟨hq,hp'⟩ := X.intertwine hX q p
+  rw [Frame.exchange_lift, (timeFrame T).time_lift A hm hp act, hq, hp',
+    one_smul, one_smul, neg_one_smul, neg_one_smul, Frame.exchange_lift]
+
+omit sq law in
+/-- Every variation of the canonical variables at fixed lapse and shift
+has coordinates in the constructed frame. -/
+theorem covers (x : State B) (hl : lapseShift x = 0) :
+    ∃ h q π p, (timeFrame T).lift h q π p = x := by
+  let h := metric x
+  let y := x - evenMetric T h
+  let π := momentum y + (graph T)ᵀ *ᵥ impulse y
+  let z := y - gravity B π
+  have he : lapseShift (evenMetric T h) = 0 := by
+    change (2 : ℝ)⁻¹ • ((0 : Fin 4 → ℝ) + lapseShift (T (geometry B h))) = 0
+    rw [l _ rfl, add_zero, smul_zero]
+  have hz : lapseShift z = 0 := by
+    change lapseShift x - lapseShift (evenMetric T h) - 0 = 0
+    rw [hl, he, sub_zero, sub_zero]
+  have hm : metric z = 0 := by
+    change h - metric (evenMetric T h) - 0 = 0
+    rw [even_value T geom, sub_self, sub_zero]
+  have ho (u) : theta B z (evenMetric T u) = 0 := by
+    unfold z
+    rw [map_sub, LinearMap.sub_apply, test_even T geom y, theta_gravity, even_value T geom]
+    exact sub_self _
+  have hb := recover_bath T geom z hz hm ho
+  refine ⟨h, position z, π, impulse z, ?_⟩
+  calc
+    _ = evenMetric T h + gravity B π + (timeFrame T).bath (position z) (impulse z) := by
+      simp only [Frame.lift, Frame.bath, timeFrame]
+      abel
+    _ = x := by rw [← hb]; unfold z y; abel
+
 end FormalizingStuff.CaldeiraLeggettGravity.ADMField

@@ -5,7 +5,7 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 **Want to contribute? Copy and paste into Codex:**
 > Continue the formalization at https://github.com/alberto-guilabert/formalizing-stuff (branch `formalize/2612.14761v2`). Follow the README and submit a PR.
 
-**Partial formalization.** Lean derives B1–B3 and the Caldeira–Leggett reduction in a supplied homogeneous spin chart. For a common ADM jet model, Lean constructs retained momentum coordinates and stationary localized frames almost everywhere under explicit symmetry, canonical and analytic tests. The latest committed extension defines concrete ADM fields, evaluates the regulated homogeneous action, derives pure gravitational momentum transformations, identifies the homogeneous kinetic tests, constructs physical polynomial jet insertions, and constructs a canonical homogeneous bath complement preserved by time reversal. The full field-to-sector implication from P1–P9 and M1–M9 remains open.
+**Partial formalization.** `ADMField.reduction` proves B1–B3 and the Caldeira–Leggett reduction for the joint homogeneous canonical system under explicit symmetry, stationarity, stability and kinetic tests. Separate results address lapse and shift and the scalar projection. A reduction for each physical spin from P1–P9 and M1–M9 remains open. For localized fields the result is conditional on the analytic and layout tests. See [the resumption checklist](Dependencies.md#resume-here--homogeneous-reduction).
 
 ## Formalization progress
 
@@ -19,9 +19,9 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 | Overall formalization roadmap (weighted milestone score) | `████████████░░░░░░░░` 60% |
 | End-to-end implications from the original hypotheses (Section 1) | `░░░░░░░░░░░░░░░░░░░░` 0/5 closed |
 
-**7,724 lines of Lean 4 · 60 gravity source modules** at proof commit [`f45bd0b`](https://github.com/alberto-guilabert/formalizing-stuff/commit/f45bd0b2c5695672bf5596b6366e2a016be4ace2) (16 December 2026). The count covers the gravity source modules, excluding the root import, and includes comments and blank lines.
+**8,350 lines of Lean 4 · 64 gravity source modules** at local proof commit `c67f8c1`. This count includes comments and blank lines and excludes the root import.
 
-**Complete local verification (16 December 2026):** 60 gravity modules · 1,570 declarations audited · 6,822 Lake build jobs passed · kernel replay passed for all 62 project modules · no `sorry`, `admit` or `axiom` tokens found by the gravity source scan. The verified snapshot is `f45bd0b` with the two root imports added as described in Section 4.
+**Local verification** passed for 6,830 build jobs and 1,629 audited declarations. Kernel replay covered all 66 project modules in two stages, detailed in Section 4.
 
 <details>
 <summary>How the progress estimate is calculated</summary>
@@ -31,7 +31,7 @@ This is a transparent **roadmap indicator, not a percentage of the paper proved*
 | Milestone | Score | Scope or remaining gap |
 | --- | ---: | --- |
 | Local ADM and Hessian | 0.5 | Pointwise second variation and concrete regulated homogeneous action; general variations, surface-to-volume boundary identity and boundary limits remain open |
-| Homogeneous reduction | 0.5 | Concrete homogeneous momentum insertion, signed momentum law, P9 tests and a time-reversal-invariant canonical bath complement; full physical spin frames and transfer of stability still open |
+| Homogeneous reduction | 0.5 | Joint canonical reduction checked. Physical translation law and separate spin-adapted canonical charts remain open |
 | Localized reduction | 0.5 | Physical polynomial symbols and stationary frames a.e. under explicit layout tests; Fourier and cell-limit analytic interface open |
 | Poisson-gauge auxiliary regularity | 0.5 | Both zero-mode copies and the longitudinal block identified; physical symbol constructed and two homogeneous P9 tests connected under explicit symmetry assumptions; full derivation from original premises open |
 | Finite-sector canonical CL reduction | 1 | Checked under P9 and B1–B3 |
@@ -116,7 +116,13 @@ flowchart TD
     P9T["Two homogeneous spin-block P9 tests"]
     RI["Concrete polynomial ADM jet symbols and RotationData"]
     BT["Canonical bath complement and its time-reversal involution"]
-    HI["Remaining homogeneous inputs: covering spin frames, full canonical embedding, symmetry and P8 transfer"]
+    HI["Rotation-compatible homogeneous spin frames and physical stability identification"]
+    HS["Background stationarity and translation-generator law or static shift tests"]
+    HM["Lapse and shift cancel in the homogeneous integrand"]
+    HP["P6 momentum variation and P8 on unshifted bath rays"]
+    HJ["Joint homogeneous canonical reduction at fixed lapse and shift"]
+    HG["Rotation representation and integrable normalized Haar average"]
+    HA["Scalar projection and residual action, trace and trace-free metric columns"]
     LI["Remaining localized inputs: field analysis, P8, static symmetry, metric and canonical bath layout tests"]
     Z["Both real copies at zero, SO(3) covariance and spin-2 injectivity"]
     FK["Full momentum determinant polynomial is nonzero"]
@@ -147,7 +153,20 @@ flowchart TD
     H -.->|Identify original corrected spin kinetic blocks| P9T
     SY -->|Signed one-form and involution inputs| BT
     M0 -.-> HI
-    BT -.->|Complete canonical and rotation-compatible frames| HI
+    H -.->|Justify translation law| HS
+    HS -->|drop_multipliers or eliminate| HM
+    H -.->|Identify physical variations| HP
+    H -.->|Instantiate rotations| HG
+    HG --> HA
+    SY -->|split_bulk and scalar_momentum| HA
+    BT -->|frame_pairing and covers| HJ
+    RI --> HJ
+    P9T --> HJ
+    HP -->|shifted_stability| HJ
+    HJ -->|ADMField.reduction| B
+    HM -.->|Compose with canonical slice| HI
+    HA -.->|Separate remaining bath spins| HI
+    BT -.->|Make frame rotation compatible| HI
     A -.-> HI
     H -.->|Derive analytic interface and admissible variations| LI
     H -.->|Identify the action and characters| PI
@@ -180,15 +199,15 @@ flowchart TD
 
     classDef checked stroke:#2da44e,stroke-width:2px;
     classDef pending stroke:#bf8700,stroke-width:2px,stroke-dasharray:5 3;
-    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L,J,C0,M0,RI,BT checked;
-    class H,SY,P9T,HI,LI,PI,D,M,F,Q,T,V pending;
+    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L,J,C0,M0,RI,BT,HM,HJ,HA checked;
+    class H,SY,P9T,HI,HS,HP,HG,LI,PI,D,M,F,Q,T,V pending;
 ```
 
-**Legend.** Green: conditional results in the fully audited integrated snapshot, including the six latest modules. Amber: unresolved inputs or downstream links. Solid arrows denote conditional implications with the indicated inputs; dashed arrows mark open derivations or additional premises. Incoming prerequisites are used together as required, not as independent sufficient conditions. The spin-2 test enters the longitudinal proof through the common zero mode; the full determinant additionally uses the trace test. The retained kinetic matrix is tested after stationary elimination. Measurable selection of frames remains open.
+**Legend.** Green: conditional results in the fully audited integrated snapshot, including the concrete ADM results. Amber: unresolved inputs or downstream links. Solid arrows denote conditional implications with the indicated inputs; dashed arrows mark open derivations or additional premises. Incoming prerequisites are used together as required, not as independent sufficient conditions. The spin-2 test enters the longitudinal proof through the common zero mode; the full determinant additionally uses the trace test. The retained kinetic matrix is tested after stationary elimination. Measurable selection of frames remains open.
 
 ### Latest extension: concrete ADM fields (16 December 2026)
 
-The following six modules are committed at `f45bd0b`. They remove several abstract coordinate and symbol choices but do not discharge all physical or analytic assumptions.
+The following modules construct the physical field coordinates and identify which parts of the homogeneous reduction still require physical inputs.
 
 | Module | New result | Remaining inputs or limitation |
 | --- | --- | --- |
@@ -197,9 +216,12 @@ The following six modules are committed at `f45bd0b`. They remove several abstra
 | [ADMMomentum](../../FormalizingStuff/CaldeiraLeggettGravity/ADMMomentum.lean) | `rotate_gravity`, `reverse_gravity` from the signed canonical pairing and metric law; `shear_theta` and `shear_gravity` | Requires the specified metric and lapse/shift laws, symmetry and invertibility/involution inputs. Does not assume that the full bath has already been unmixed |
 | [ADMIdentification](../../FormalizingStuff/CaldeiraLeggettGravity/ADMIdentification.lean) | `insert_eq`, `rotations`, `test`, `full`: actual homogeneous jets, `RotationData` and transfer of both spin-block kinetic tests | Exact regulated affine rotation invariance and the homogeneous spin-zero and spin-two determinant tests remain explicit inputs |
 | [ADMJetSymbol](../../FormalizingStuff/CaldeiraLeggettGravity/ADMJetSymbol.lean) | `eval_multi`, `symbol_zero`, `momentum_symbol`, `in_range`, `localized`: common physical polynomial momentum, bath and full-field insertions | Actual Schwartz-field Fourier and cell-limit identities, `LocalModel.Analysis`, P8, static symmetry and compatible `Layout.Tests` remain inputs |
-| [ADMBath](../../FormalizingStuff/CaldeiraLeggettGravity/ADMBath.lean) | `evenMetric`, `timeFrame`, `canonical`, `bath_preserved`, `bath_reversal`: canonical bath complement and point involution | Assumes a linear involution preserving the metric and zero lapse/shift subspace, with signed canonical pairing. Full canonical metric/bath chart, rotation compatibility and final homogeneous reduction remain open |
+| [ADMBath](../../FormalizingStuff/CaldeiraLeggettGravity/ADMBath.lean) | Canonical pairing, coverage at fixed multipliers, invariant bath and time parity | Exact regulated time symmetry and the metric law |
+| [ADMReduction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean) | P8 transfer under the momentum shift and joint homogeneous reduction | Regulated affine tests, background invariance, P6 variation, P8 and spin-block P9 |
+| [ADMConstraints](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstraints.lean), [ADMTranslations](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslations.lean) | Cancellation of lapse and shift in the quadratic density | Static canonical equation and either the local generator identity or the regulated shift test |
+| [ADMSpin](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSpin.lean) | Scalar and residual action split, trace and trace-free metric and momentum components | Integrable rotation representation, normalized Haar measure and affine symmetry |
 
-In particular, `ADMField.bath_reversal` in `ADMBath.lean` constructs the bath involution on the corrected complement rather than postulating its four transformation blocks. This is a time-reversal result, not yet a proof of simultaneous rotation decomposition or the entire homogeneous canonical chart.
+**Resume with the translation law and spin-adapted bath.** The scalar projection leaves all non-scalar bath spins in its complement. Establish the physical shift law, separate the spin-2 bath, and construct canonical frames compatible with both symmetries. The [dependency ledger](Dependencies.md) lists the theorem inputs and the order of composition.
 
 ### Detailed dependency table
 
@@ -208,7 +230,7 @@ In particular, `ADMField.bath_reversal` in `ADMBath.lean` constructs the bath in
 | Smooth local ADM density, static background, unit lapse and zero shift | Pointwise second variation (30) and block extraction | General regulated field variations, boundary estimates and passage to the limit |
 | Concrete ADM variables, volume-divergence flux and homogeneous histories | Exact volume scaling and vanishing homogeneous divergence; normalized second variation | Identify general boundary integrals with the divergence form and derive admissible variations from original premises |
 | Exact regulated affine action symmetry, metric and multiplier transformation laws | Signed canonical pairing; pure gravitational momentum covariance and time-reversal odd parity | Establish these physical transformation and symmetry inputs from P1–P9 and M1–M9 |
-| Homogeneous momentum frames and canonical bath, off-shell action symmetry, (26) and P9 | B1–B3 and the reduction in the chosen spin | Complete the charts from rotations and the ADM fields; connect the new time-reversal complement and transfer P8 |
+| Homogeneous momentum frames and canonical bath, off-shell action symmetry, (26) and P9 | B1–B3 and the reduction in the chosen spin | Construct rotation-compatible bath frames for the separate physical spins |
 | Common homogeneous and paired ADM Hessian, regulated rotational symmetry on momentum rays, and homogeneous P9 in matching coordinates | Nonzero full determinant polynomial and a.e. invertibility of the longitudinal block used by `Chart.auxiliaryK` | Connect the original corrected kinetic hypotheses to the explicit spin-block tests and physical symmetry laws |
 | Compatible momentum projector, metric and bath layout tests and preceding determinant results | Trace and TT momentum coordinates, stationary frame, retained nondegeneracy and reversal | Establish the full jet representation, canonical bath embedding and signed one-form test |
 | Real Schwartz fields, localized (26), analytic identities, physical polynomial symbols and static field symmetry | Positivity on the full fixed-velocity space and reduction for compatible charts almost everywhere | Differentiate through the cell limit, prove the Fourier identities and identify the gauge-fixed field embedding |
@@ -231,7 +253,7 @@ $$
 * [`FourierStability.LocalModel.reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedReduction.lean) starts with the localized volume limit and the analytic interface in [`LocalModel.Analysis`](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedVariation.lean). It uses one unprojected polynomial symbol and a static integral identity for real Schwartz fields. Almost everywhere, **every compatible chart** admits the reduction. This quantifier does not establish existence or measurable selection of the charts.
 * [`FourierStability.LocalModel.physical_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/PhysicalFrame.lean) specializes the localized proof to `ADMJets`. It constructs momentum columns from a compatible projection, solves the auxiliary equations and proves the retained kinetic test. The input `Layout.Tests` concerns the raw spin representation, metric and bath embeddings, their symmetries and the signed canonical one-form. A single exceptional set works for all choices of sector dimensions at each wavevector. [`SpatialMomentum.LittleGroup.of_symbol`](../../FormalizingStuff/CaldeiraLeggettGravity/LittleGroup.lean) supplies the projection and its intertwining law from the rotation action at fixed wavevector and character idempotence.
 * [`ADMField.localized`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMJetSymbol.lean) now instantiates the momentum, bath and full-field polynomial insertions in that physical reduction. It takes the two homogeneous spin-block tests, regulated rotation symmetry and the remaining analytic and layout conditions. This is a kernel-replayed and audited extension, not an unconditional field reduction.
-* [`ADMField.bath_reversal`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMBath.lean) constructs a time-reversal-compatible bath complement by averaging the metric lift and using the dual momentum correction. It provides a canonical bath pairing and induced point involution, not yet the complete physical homogeneous spin chart.
+* [`ADMField.reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean) applies `Frame.homogeneous_reduction` with the identity projector. `ADMField.covers` and `frame_pairing` verify the full canonical frame on the fixed-multiplier slice. `shifted_stability` transfers the regulated test on the original bath rays.
 * These sector reductions conclude [`Frame.Connected`](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean). It contains the actual second derivative, transformation law, four parity zeros, symmetric blocks, fixed-geometry positivity, and one oscillator transformation for all phase points. The parity exchange has the endpoint term computed in [`Exchange.potential`](../../FormalizingStuff/CaldeiraLeggettGravity/Parity.lean). The subsequent transformation preserves the one-form exactly.
 * [`Frame.Connected.dynamics`](../../FormalizingStuff/CaldeiraLeggettGravity/Transport.lean) constructs the Langevin law for existing projected solutions. `linearize` differentiates the Hamiltonian equation of a differentiable family in finite dimensions. `Solution.motion` uses the original linearized variational law and regularity of the projected trajectory to construct `MotionAt`, including integrability. Existence of these trajectories is a separate question.
 
@@ -256,11 +278,11 @@ with the inherited constraints and analytic conditions needed for the dynamics a
 | Oscillator moments | Ordered finite-bath force correlations |
 | Strong Weyl continuity and spectral-law identification | Weak convergence of measurement laws |
 
-[Dependencies.md](Dependencies.md) tracks the exact inputs and open derivations, including the auxiliary metric momenta in Poisson gauge, the Fourier representative in (60) and the constraint labels in (137). It describes the last fully verified milestone; the six later modules are documented in the extension table above. Kernel checking does not establish the physical adequacy of the hypotheses.
+[Dependencies.md](Dependencies.md) tracks the exact inputs and open derivations, including the auxiliary metric momenta in Poisson gauge, the Fourier representative in (60) and the constraint labels in (137). Kernel checking does not establish the physical adequacy of the hypotheses.
 
 ## 3. Proof index
 
-Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity` on branch `formalize/2612.14761v2`. The verified integrated root imports `ADMBath` and `ADMJetSymbol`, which transitively include the other four new modules. See Section 4.
+Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity` on branch `formalize/2612.14761v2`. The root imports all gravity modules directly or transitively. See Section 4.
 
 | Equations | Checked content | Lean modules |
 | --- | --- | --- |
@@ -268,7 +290,8 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 | (9)–(13), (16), (26), (35) | Concrete ADM variables, canonical density, homogeneous spatial jets and regulated action identities | [ADMFields](../../FormalizingStuff/CaldeiraLeggettGravity/ADMFields.lean), [ADMCell](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCell.lean) |
 | (35), (87), Appendix B, P9 | Pure momentum covariance and odd parity, canonical shear, concrete homogeneous kinetic identification | [ADMMomentum](../../FormalizingStuff/CaldeiraLeggettGravity/ADMMomentum.lean), [ADMIdentification](../../FormalizingStuff/CaldeiraLeggettGravity/ADMIdentification.lean) |
 | (54)–(57), (67)–(74), (87) | Concrete physical derivative symbols, range tests and localized reduction under remaining layout and analytic inputs | [ADMJetSymbol](../../FormalizingStuff/CaldeiraLeggettGravity/ADMJetSymbol.lean) |
-| Appendix B, (90) | Canonical bath complement and time-reversal point involution | [ADMBath](../../FormalizingStuff/CaldeiraLeggettGravity/ADMBath.lean) |
+| (24)–(26), (87)–(107), App. B | Canonical frame, parity, shifted stability and joint homogeneous reduction | [ADMBath](../../FormalizingStuff/CaldeiraLeggettGravity/ADMBath.lean), [ADMReduction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean) |
+| (41)–(42), (49)–(52) | Conditional multiplier elimination and scalar projection of the homogeneous action | [ADMConstraints](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstraints.lean), [ADMTranslations](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslations.lean), [ADMSpin](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSpin.lean) |
 | (16), (21)–(23), (36)–(44), App. A | Centering, Schwartz bounds, flux decay, exhaustion and integrated jet splitting | [Cell](../../FormalizingStuff/CaldeiraLeggettGravity/Cell.lean), [Decay](../../FormalizingStuff/CaldeiraLeggettGravity/Decay.lean) |
 | (46)–(52), (61)–(65), (89), App. B | Polarization, projector orthogonality consequences, symmetry averaging and point transformations | [Symmetry](../../FormalizingStuff/CaldeiraLeggettGravity/Symmetry.lean), [PointTransform](../../FormalizingStuff/CaldeiraLeggettGravity/PointTransform.lean) |
 | (54)–(57), note 9, (C4)–(C11) | Real Fourier coordinates, paired products, localization and derivative symbols | [Fourier](../../FormalizingStuff/CaldeiraLeggettGravity/Fourier.lean) |
@@ -294,23 +317,18 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 
 ## 4. Verification
 
-Lean and Mathlib are pinned to 4.36.0. On 16 December 2026, a complete local verification succeeded for proof commit `f45bd0b` with the following two additions to the root `FormalizingStuff.lean`:
+Lean and Mathlib are pinned to 4.36.0. The local proof snapshot is `c67f8c1`.
 
-```lean
-public import FormalizingStuff.CaldeiraLeggettGravity.ADMBath
-public import FormalizingStuff.CaldeiraLeggettGravity.ADMJetSymbol
-```
-
-| Check | Previous verified snapshot (`28155ea`) | Integrated snapshot (16 December 2026) |
+| Check | Previous integrated snapshot | Current local snapshot |
 | --- | --- | --- |
-| Gravity source modules | 54 | 60 |
-| Gravity source lines | 6,840 | 7,724 |
-| Lake build | Passed (6,810 jobs) | Passed (6,822 jobs) |
-| Kernel replay | Passed (56 project modules) | Passed (62 project modules: 60 gravity modules, `Basic` and the root import) |
-| Transitive axiom audit | Passed (1,379 declarations in 54 modules) | Passed (1,570 declarations in 60 modules) |
-| Source scan for `sorry`, `admit`, `axiom` | No matches reported | No matches |
+| Gravity source modules | 60 | 64 |
+| Gravity source lines | 7,724 | 8,350 |
+| Lake build | Passed (6,822 jobs) | Passed (6,830 jobs) |
+| Kernel replay | Passed (62 modules) | Passed (66 modules across two stages) |
+| Transitive axiom audit | Passed (1,570 declarations) | Passed (1,629 declarations) |
+| Gravity source scan for `sorry`, `admit`, `axiom` | No matches | No matches |
 
-The six additional files total 884 source lines. The root import now includes all 60 gravity modules transitively. The existing replay script enumerates all gravity source files; the audit traverses all imported gravity modules. No changes to these verification scripts were required. The results above are from the local terminal run; they are not a claim that a remote CI run has completed.
+The full replay covered `Basic`, 61 gravity modules and the root. After adding `ADMConstraints`, `ADMSpin` and `ADMTranslations`, the final build and transitive audit covered the integrated project. The three additions and updated root were replayed with the same `LeanChecker.replayFromImports` procedure. The other proof sources were unchanged.
 
 Run the checks from the repository root with the pinned toolchain. If compiled dependencies are missing, obtain the cache first with `lake exe cache get`.
 
@@ -324,7 +342,7 @@ git grep -nE '\b(sorry|admit|axiom)\b' -- FormalizingStuff/CaldeiraLeggettGravit
 
 [Audit.lean](Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound` as transitive axioms of the audited gravity declarations. The source scan returned no matches (Git grep exits with status 1 when no matches are found). Kernel replay and axiom auditing check proofs, not whether the formal hypotheses faithfully capture every physical premise.
 
-The interrupted follow-up to `ADMBath.lean` (53 additional uncommitted lines in the local recovery checkout) is excluded from the source inventory and verification claims. The roadmap remains at 60% and the five end-to-end implications remain open.
+The roadmap remains at 60% with all five end-to-end implications open. The homogeneous theorem is conditional and covers the combined canonical system.
 
 ## 5. Separate extension on thermal fluctuations
 
