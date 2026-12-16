@@ -164,21 +164,23 @@ theorem LocalModel.adm_reduction {X : Type} [NormedAddCommGroup X] [InnerProduct
     (p0 : kineticTest e D b A spinZero) (p2 : kineticTest e D b A spinTwo)
     (model : LocalModel X I C) (a : model.Analysis L Ω (ADMJets D b A P Z))
     (stable : model.P8) (hΩ : IsOpen Ω) (sep : ∀ k ∈ Ω, -k ∉ Ω)
-    (μ : Measure G) [IsInvInvariant μ] (d : Matrix N M ℝ)
+    (μ : Measure G) [IsInvInvariant μ]
     (full : Matrix (J × Fin 2) (W × Fin 2) Poly) (T : Paired J →ₗ[ℝ] Paired J)
     (symm : StaticSymmetry full (ADMJets D b A P Z).H T L Ω) :
-    ∀ᵐ k ∂volume.restrict Ω, ∀ (F : Frame (Paired J) M N B) ε,
+    ∀ᵐ k ∂volume.restrict Ω, ∀ {M N B : Type} [Fintype M] [Fintype N] [Fintype B]
+      [DecidableEq M] [DecidableEq N] [DecidableEq B] (d : Matrix N M ℝ)
+      (F : Frame (Paired J) M N B) ε,
       Raw μ (ADMJets D b A P Z) k (basis e.paired) (jetRange full k) F
         (pairedEnergy D) (doubled b) T ε →
       ∃ Y : Exchange B, ((Raw.corrected (ADMJets D b A P Z) k (basis e.paired) F
         (pairedEnergy D) (doubled b)).exchange Y).Connected (pairedEnergy D) (doubled b) T ε d := by
   let S := ADMJets D b A P Z
   have polynomial := full_polynomial D b A P Z (rot.full p0 p2)
-  filter_upwards [model.reduction (B := B) a stable hΩ sep polynomial μ d full T symm,
+  filter_upwards [model.reduction_all a stable hΩ sep polynomial μ full T symm,
     S.regular_full hΩ polynomial,
     (chart_auxiliaryK D b e A P Z rot p2).filter_mono (ae_mono Measure.restrict_le_self)]
     with k red reg aux
-  intro F ε r
+  intro M N B _ _ _ _ _ _ d F ε r
   have entries : S.H = Frame.block (hessian (pairedEnergy D) (doubled b))
       LinearMap.id LinearMap.id := paired_entries D b
   have inv (x) (hx : x ∈ jetRange full k) :
@@ -189,6 +191,6 @@ theorem LocalModel.adm_reduction {X : Type} [NormedAddCommGroup X] [InnerProduct
     have he := symm.pointwise full S.H T hΩ sep k reg.1 w
     simp only [defect, hw, entries, Frame.pairing, LinearMap.id_apply] at he
     exact sub_eq_zero.mp he
-  exact red _ _ _ ε (r.chart (paired_smooth D).contDiffAt entries reg.2 aux inv) r.range
+  exact red d _ _ _ ε (r.chart (paired_smooth D).contDiffAt entries reg.2 aux inv) r.range
 
 end FormalizingStuff.CaldeiraLeggettGravity.FourierStability

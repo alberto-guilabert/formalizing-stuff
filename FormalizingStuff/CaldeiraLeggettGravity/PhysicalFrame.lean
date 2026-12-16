@@ -123,4 +123,38 @@ def Layout.Tests.raw (t : a.Tests μ S s L H b T ε)
     change T (F.momentum v) = F.momentum _
     rw [mom, mom, t.πtime _ (s.fixed v), map_smul]
 
+/-- One exceptional set works for all physical momentum bases and all
+dimensions of the retained space. The projectors need not be measurable
+as functions of k for this pointwise conclusion. -/
+theorem LocalModel.physical_reduction {X : Type} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+    [FiniteDimensional ℝ X] [MeasurableSpace X] [BorelSpace X]
+    {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {W : Type} [Fintype W] [DecidableEq I] {L : X ≃L[ℝ] Wave} {Ω : Set Wave}
+    (D : ADM (J → ℝ) V) (b : J → ℝ) (A : (C → ℝ) →ₗ[ℝ] (J → ℝ))
+    (P : DerivativePart J C) (Z : Matrix (J × Fin 2) (I × Fin 2) Poly)
+    (e : Coordinates C) (rot : RotationData e D b A)
+    (p0 : kineticTest e D b A spinZero) (p2 : kineticTest e D b A spinTwo)
+    (model : LocalModel X I C) (a : model.Analysis L Ω (ADMJets D b A P Z))
+    (stable : model.P8) (hΩ : IsOpen Ω) (sep : ∀ k ∈ Ω, -k ∉ Ω)
+    (μ : Measure G) [MeasurableInv G] [IsInvInvariant μ]
+    (full : Matrix (J × Fin 2) (W × Fin 2) Poly) (T : Paired J →ₗ[ℝ] Paired J)
+    (symm : StaticSymmetry full (ADMJets D b A P Z).H T L Ω) :
+    ∀ᵐ k ∂volume.restrict Ω, ∀ {M B : Type} [Fintype M] [Fintype B]
+      [DecidableEq M] [DecidableEq B] (s : Projection e k)
+      (a : Layout (J × Fin 2) (I × Fin 2) M B) (d : Matrix s.Index M ℝ) (ε : ℝ),
+      a.Tests μ (ADMJets D b A P Z) s (jetRange full k) (pairedEnergy D) (doubled b) T ε →
+      ∃ Y : Exchange B, ((Raw.corrected (ADMJets D b A P Z) k (basis e.paired)
+        (a.frame (ADMJets D b A P Z) s) (pairedEnergy D) (doubled b)).exchange Y).Connected
+          (pairedEnergy D) (doubled b) T ε d := by
+  let S := ADMJets D b A P Z
+  filter_upwards [LocalModel.adm_reduction D b A P Z e rot p0 p2 model a stable hΩ sep μ full T symm,
+    S.regular_full hΩ (full_polynomial D b A P Z (rot.full p0 p2))] with k red reg
+  intro M B _ _ _ _ s layout d ε t
+  have hk : k ≠ 0 := by
+    intro he
+    have hn := sep k reg.1
+    rw [he, neg_zero] at hn
+    exact hn (he ▸ reg.1)
+  exact red d _ ε (t.raw hk reg.2)
+
 end FormalizingStuff.CaldeiraLeggettGravity.FourierStability

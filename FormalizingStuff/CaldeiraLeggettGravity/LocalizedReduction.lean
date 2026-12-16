@@ -137,6 +137,31 @@ theorem Chart.connect {S : JetSymbol J C I} {k : Wave} {F : Frame (J → ℝ) M 
 
 /-- Simultaneously for all compatible charts at almost every retained k.
 The quantifiers do not assert a measurable basis selection. -/
+theorem LocalModel.reduction_all {X : Type} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+    [FiniteDimensional ℝ X] [MeasurableSpace X] [BorelSpace X]
+    [DecidableEq C] [DecidableEq I] {L : X ≃L[ℝ] Wave} {Ω : Set Wave}
+    {S : JetSymbol J (C × Fin 2) (I × Fin 2)}
+    (model : LocalModel X I C) (a : model.Analysis L Ω S) (stable : model.P8)
+    (hΩ : IsOpen Ω) (sep : ∀ k ∈ Ω, -k ∉ Ω) (p9 : S.K.det ≠ 0) (μ : Measure G)
+    [IsInvInvariant μ] {W : Type} [Fintype W]
+    (full : Matrix J (W × Fin 2) Poly) (T : (J → ℝ) →ₗ[ℝ] (J → ℝ))
+    (symm : StaticSymmetry full S.H T L Ω) :
+    ∀ᵐ k ∂volume.restrict Ω, ∀ {M N B : Type} [Fintype M] [Fintype N] [Fintype B]
+      [DecidableEq M] [DecidableEq N] [DecidableEq B] (D : Matrix N M ℝ)
+      (F : Frame (J → ℝ) M N B) H b ε,
+      Chart μ S k F H b T ε →
+      (∀ h q π p, ∃ w, full.map (ev k) *ᵥ w = F.lift h q π p) →
+      ∃ Y : Exchange B, (F.exchange Y).Connected H b T ε D := by
+  filter_upwards [model.positive a stable hΩ sep p9, ae_restrict_mem hΩ.measurableSet]
+    with k hk hmem
+  intro M N B _ _ _ _ _ _ D F H b ε chart span
+  apply chart.connect _ hk D
+  intro h q π p
+  obtain ⟨w,hw⟩ := span h q π p
+  have he := symm.pointwise full S.H T hΩ sep k hmem w
+  simp only [defect, hw, chart.entries, Frame.pairing, LinearMap.id_apply] at he
+  exact sub_eq_zero.mp he
+
 theorem LocalModel.reduction {X : Type} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [FiniteDimensional ℝ X] [MeasurableSpace X] [BorelSpace X]
     [DecidableEq C] [DecidableEq I] {L : X ≃L[ℝ] Wave} {Ω : Set Wave}
@@ -150,14 +175,7 @@ theorem LocalModel.reduction {X : Type} [NormedAddCommGroup X] [InnerProductSpac
       Chart μ S k F H b T ε →
       (∀ h q π p, ∃ w, full.map (ev k) *ᵥ w = F.lift h q π p) →
       ∃ Y : Exchange B, (F.exchange Y).Connected H b T ε D := by
-  filter_upwards [model.positive a stable hΩ sep p9, ae_restrict_mem hΩ.measurableSet]
-    with k hk hmem
-  intro F H b ε chart span
-  apply chart.connect _ hk D
-  intro h q π p
-  obtain ⟨w,hw⟩ := span h q π p
-  have he := symm.pointwise full S.H T hΩ sep k hmem w
-  simp only [defect, hw, chart.entries, Frame.pairing, LinearMap.id_apply] at he
-  exact sub_eq_zero.mp he
+  filter_upwards [model.reduction_all a stable hΩ sep p9 μ full T symm] with k hk
+  exact hk D
 
 end FormalizingStuff.CaldeiraLeggettGravity.FourierStability
