@@ -16,9 +16,9 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 | Overall formalization roadmap (weighted milestone score) | `████████████░░░░░░░░` 60% |
 | End-to-end implications from the original hypotheses (Section 1) | `░░░░░░░░░░░░░░░░░░░░` 0/5 closed |
 
-**7,724 lines of Lean 4 · 60 gravity source modules** at proof commit [`f45bd0b`](https://github.com/alberto-guilabert/formalizing-stuff/commit/f45bd0b2c5695672bf5596b6366e2a016be4ace2) (16 December 2026). This is the committed source inventory, not a new audit count.
+**7,724 lines of Lean 4 · 60 gravity source modules** at proof commit [`f45bd0b`](https://github.com/alberto-guilabert/formalizing-stuff/commit/f45bd0b2c5695672bf5596b6366e2a016be4ace2) (16 December 2026). The count covers the gravity source modules, excluding the root import, and includes comments and blank lines.
 
-**Last complete verification:** 6,840 lines · 54 gravity modules · 1,379 declarations audited · 6,810 Lake build jobs passed · kernel replay passed for 56 project modules · no proof placeholders or custom axioms in that audited snapshot. Six subsequent modules (884 additional source lines) have reported targeted Lean checks, but have not yet undergone the full verification suite. See Section 4.
+**Complete local verification (16 December 2026):** 60 gravity modules · 1,570 declarations audited · 6,822 Lake build jobs passed · kernel replay passed for all 62 project modules · no `sorry`, `admit` or `axiom` tokens found by the gravity source scan. The verified snapshot is `f45bd0b` with the two root imports added as described in Section 4.
 
 <details>
 <summary>How the progress estimate is calculated</summary>
@@ -177,13 +177,11 @@ flowchart TD
 
     classDef checked stroke:#2da44e,stroke-width:2px;
     classDef pending stroke:#bf8700,stroke-width:2px,stroke-dasharray:5 3;
-    classDef targeted stroke:#0969da,stroke-width:2px;
-    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L checked;
+    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L,J,C0,M0,RI,BT checked;
     class H,SY,P9T,HI,LI,PI,D,M,F,Q,T,V pending;
-    class J,C0,M0,RI,BT targeted;
 ```
 
-**Legend.** Green: conditional results in the last fully audited snapshot. Blue: results in the six later committed modules, with targeted checks reported and full verification pending. Amber: unresolved inputs or downstream links. Solid arrows denote conditional implications with the indicated inputs; dashed arrows mark open derivations or additional premises. Incoming prerequisites are used together as required, not as independent sufficient conditions. The spin-2 test enters the longitudinal proof through the common zero mode; the full determinant additionally uses the trace test. The retained kinetic matrix is tested after stationary elimination. Measurable selection of frames remains open.
+**Legend.** Green: conditional results in the fully audited integrated snapshot, including the six latest modules. Amber: unresolved inputs or downstream links. Solid arrows denote conditional implications with the indicated inputs; dashed arrows mark open derivations or additional premises. Incoming prerequisites are used together as required, not as independent sufficient conditions. The spin-2 test enters the longitudinal proof through the common zero mode; the full determinant additionally uses the trace test. The retained kinetic matrix is tested after stationary elimination. Measurable selection of frames remains open.
 
 ### Latest extension: concrete ADM fields (16 December 2026)
 
@@ -202,7 +200,7 @@ In particular, `ADMField.bath_reversal` in `ADMBath.lean` constructs the bath in
 
 ### Detailed dependency table
 
-| Starting data | Verified or targeted-check conclusion | Remaining derivation |
+| Starting data | Verified conclusion | Remaining derivation |
 | --- | --- | --- |
 | Smooth local ADM density, static background, unit lapse and zero shift | Pointwise second variation (30) and block extraction | General regulated field variations, boundary estimates and passage to the limit |
 | Concrete ADM variables, volume-divergence flux and homogeneous histories | Exact volume scaling and vanishing homogeneous divergence; normalized second variation | Identify general boundary integrals with the divergence form and derive admissible variations from original premises |
@@ -229,7 +227,7 @@ $$
 * [`Frame.homogeneous_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean) starts with a nonlinear density and a canonical chart before the parity exchange. It requires momentum frames covering the full homogeneous metric momentum space. It derives invertibility there from P9, solves the nonlinear velocity equation, transfers (26) through the rotation projector, and constructs a canonical parity chart.
 * [`FourierStability.LocalModel.reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedReduction.lean) starts with the localized volume limit and the analytic interface in [`LocalModel.Analysis`](../../FormalizingStuff/CaldeiraLeggettGravity/LocalizedVariation.lean). It uses one unprojected polynomial symbol and a static integral identity for real Schwartz fields. Almost everywhere, **every compatible chart** admits the reduction. This quantifier does not establish existence or measurable selection of the charts.
 * [`FourierStability.LocalModel.physical_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/PhysicalFrame.lean) specializes the localized proof to `ADMJets`. It constructs momentum columns from a compatible projection, solves the auxiliary equations and proves the retained kinetic test. The input `Layout.Tests` concerns the raw spin representation, metric and bath embeddings, their symmetries and the signed canonical one-form. A single exceptional set works for all choices of sector dimensions at each wavevector. [`SpatialMomentum.LittleGroup.of_symbol`](../../FormalizingStuff/CaldeiraLeggettGravity/LittleGroup.lean) supplies the projection and its intertwining law from the rotation action at fixed wavevector and character idempotence.
-* [`ADMField.localized`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMJetSymbol.lean) now instantiates the momentum, bath and full-field polynomial insertions in that physical reduction. It takes the two homogeneous spin-block tests, regulated rotation symmetry and the remaining analytic and layout conditions. This is a later, targeted-checked extension, not an unconditional field reduction.
+* [`ADMField.localized`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMJetSymbol.lean) now instantiates the momentum, bath and full-field polynomial insertions in that physical reduction. It takes the two homogeneous spin-block tests, regulated rotation symmetry and the remaining analytic and layout conditions. This is a kernel-replayed and audited extension, not an unconditional field reduction.
 * [`ADMField.bath_reversal`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMBath.lean) constructs a time-reversal-compatible bath complement by averaging the metric lift and using the dual momentum correction. It provides a canonical bath pairing and induced point involution, not yet the complete physical homogeneous spin chart.
 * These sector reductions conclude [`Frame.Connected`](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousReduction.lean). It contains the actual second derivative, transformation law, four parity zeros, symmetric blocks, fixed-geometry positivity, and one oscillator transformation for all phase points. The parity exchange has the endpoint term computed in [`Exchange.potential`](../../FormalizingStuff/CaldeiraLeggettGravity/Parity.lean). The subsequent transformation preserves the one-form exactly.
 * [`Frame.Connected.dynamics`](../../FormalizingStuff/CaldeiraLeggettGravity/Transport.lean) constructs the Langevin law for existing projected solutions. `linearize` differentiates the Hamiltonian equation of a differentiable family in finite dimensions. `Solution.motion` uses the original linearized variational law and regularity of the projected trajectory to construct `MotionAt`, including integrability. Existence of these trajectories is a separate question.
@@ -259,9 +257,9 @@ with the inherited constraints and analytic conditions needed for the dynamics a
 
 ## 3. Proof index
 
-Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity` on branch `formalize/2612.14761v2` for the established public entry point. The six latest modules are not yet imported by the root module at `f45bd0b`; import them explicitly for targeted work once compiled. See Section 4.
+Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity` on branch `formalize/2612.14761v2`. The verified integrated root imports `ADMBath` and `ADMJetSymbol`, which transitively include the other four new modules. See Section 4.
 
-| Equations | Checked content (latest six modules have targeted checks only) | Lean modules |
+| Equations | Checked content | Lean modules |
 | --- | --- | --- |
 | (9), (25), (27)–(30) | Local constraint derivatives, stationary density and second variation | [ADM](../../FormalizingStuff/CaldeiraLeggettGravity/ADM.lean), [Variation](../../FormalizingStuff/CaldeiraLeggettGravity/Variation.lean) |
 | (9)–(13), (16), (26), (35) | Concrete ADM variables, canonical density, homogeneous spatial jets and regulated action identities | [ADMFields](../../FormalizingStuff/CaldeiraLeggettGravity/ADMFields.lean), [ADMCell](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCell.lean) |
@@ -293,30 +291,37 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 
 ## 4. Verification
 
-Lean and Mathlib are pinned to 4.36.0. The last complete local verification was of proof commit `28155ea`, documented in `dbb65e5`. The current committed proof snapshot is `f45bd0b`.
+Lean and Mathlib are pinned to 4.36.0. On 16 December 2026, a complete local verification succeeded for proof commit `f45bd0b` with the following two additions to the root `FormalizingStuff.lean`:
 
-| Check | Last complete verification (`28155ea`) | Latest committed snapshot (`f45bd0b`) |
-| --- | --- | --- |
-| Gravity source modules | 54 | 60 |
-| Lean source lines | 6,840 | 7,724 |
-| Lake build | Passed (6,810 jobs) | Full rebuild pending |
-| Kernel replay | Passed for all 54 gravity modules, `Basic` and the root import | Full replay pending |
-| Transitive axiom audit | Passed for 1,379 declarations across 54 gravity modules | New declaration count and full audit pending |
-| Proof placeholders and custom axioms | None in audited snapshot | New full source scan pending |
-| Latest six modules | Not yet present | Targeted checks reported; full integration pending |
-
-The six additional files total 884 source lines, counting comments and blank lines. The reported targeted checks are not a substitute for the full suite. At `f45bd0b`, neither the root `FormalizingStuff.lean` nor the verification files were updated to incorporate this extension. Before claiming a project-wide verification, integrate the new modules into the root import, ensure the audit and replay cover their declarations, then run the checks from the repository root with the pinned toolchain.
-
-```sh
-lake exe cache get
-lake build
-lake env sh papers/2612.14761/replay.sh
-lake env lean papers/2612.14761/Audit.lean
+```lean
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMBath
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMJetSymbol
 ```
 
-[Audit.lean](Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound` as transitive axioms of the audited gravity declarations. Kernel replay and axiom auditing check proofs, not whether the formal hypotheses faithfully capture every physical premise.
+| Check | Previous verified snapshot (`28155ea`) | Integrated snapshot (16 December 2026) |
+| --- | --- | --- |
+| Gravity source modules | 54 | 60 |
+| Gravity source lines | 6,840 | 7,724 |
+| Lake build | Passed (6,810 jobs) | Passed (6,822 jobs) |
+| Kernel replay | Passed (56 project modules) | Passed (62 project modules: 60 gravity modules, `Basic` and the root import) |
+| Transitive axiom audit | Passed (1,379 declarations in 54 modules) | Passed (1,570 declarations in 60 modules) |
+| Source scan for `sorry`, `admit`, `axiom` | No matches reported | No matches |
 
-The interrupted follow-up to `ADMBath.lean` (53 additional uncommitted lines in the local recovery checkout) is excluded from this README's committed source inventory and verification claims.
+The six additional files total 884 source lines. The root import now includes all 60 gravity modules transitively. The existing replay script enumerates all gravity source files; the audit traverses all imported gravity modules. No changes to these verification scripts were required. The results above are from the local terminal run; they are not a claim that a remote CI run has completed.
+
+Run the checks from the repository root with the pinned toolchain. If compiled dependencies are missing, obtain the cache first with `lake exe cache get`.
+
+```sh
+lake build && \
+  lake env sh papers/2612.14761/replay.sh && \
+  lake env lean papers/2612.14761/Audit.lean
+
+git grep -nE '\b(sorry|admit|axiom)\b' -- FormalizingStuff/CaldeiraLeggettGravity/
+```
+
+[Audit.lean](Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound` as transitive axioms of the audited gravity declarations. The source scan returned no matches (Git grep exits with status 1 when no matches are found). Kernel replay and axiom auditing check proofs, not whether the formal hypotheses faithfully capture every physical premise.
+
+The interrupted follow-up to `ADMBath.lean` (53 additional uncommitted lines in the local recovery checkout) is excluded from the source inventory and verification claims. The roadmap remains at 60% and the five end-to-end implications remain open.
 
 ## 5. Separate extension on thermal fluctuations
 
