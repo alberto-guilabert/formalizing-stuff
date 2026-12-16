@@ -152,18 +152,16 @@ abbrev jetRange (full : Matrix J (W × Fin 2) Poly) (k : Wave) :=
   LinearMap.range (full.map (ev k)).mulVecLin
 
 /-- Reduction from the ADM homogeneous tests and pre-elimination data.
-The homogeneous and nonzero-mode projections can use different groups.
+The trace and spin-2 tests are in the homogeneous momentum space.
 There is no kinetic assumption on the resulting corrected frame. -/
 theorem LocalModel.adm_reduction {X : Type} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [FiniteDimensional ℝ X] [MeasurableSpace X] [BorelSpace X]
     {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {G₀ : Type} [Group G₀] [MeasurableSpace G₀] [MeasurableInv G₀]
-    {ν : Measure G₀} [IsInvInvariant ν]
     [DecidableEq I] {L : X ≃L[ℝ] Wave} {Ω : Set Wave}
     (D : ADM (J → ℝ) V) (b : J → ℝ) (A : (C → ℝ) →ₗ[ℝ] (J → ℝ))
     (P : DerivativePart J C) (Z : Matrix (J × Fin 2) (I × Fin 2) Poly)
     (e : Coordinates C) (rot : RotationData e D b A)
-    (frames : MomentumFrames ν D.energy b A) (p9 : frames.P9)
+    (p0 : kineticTest e D b A spinZero) (p2 : kineticTest e D b A spinTwo)
     (model : LocalModel X I C) (a : model.Analysis L Ω (ADMJets D b A P Z))
     (stable : model.P8) (hΩ : IsOpen Ω) (sep : ∀ k ∈ Ω, -k ∉ Ω)
     (μ : Measure G) [IsInvInvariant μ] (d : Matrix N M ℝ)
@@ -175,10 +173,10 @@ theorem LocalModel.adm_reduction {X : Type} [NormedAddCommGroup X] [InnerProduct
       ∃ Y : Exchange B, ((Raw.corrected (ADMJets D b A P Z) k (basis e.paired) F
         (pairedEnergy D) (doubled b)).exchange Y).Connected (pairedEnergy D) (doubled b) T ε d := by
   let S := ADMJets D b A P Z
-  have polynomial := full_polynomial D b A P Z frames p9
+  have polynomial := full_polynomial D b A P Z (rot.full p0 p2)
   filter_upwards [model.reduction (B := B) a stable hΩ sep polynomial μ d full T symm,
     S.regular_full hΩ polynomial,
-    (chart_auxiliaryK D b e A P Z rot frames p9).filter_mono (ae_mono Measure.restrict_le_self)]
+    (chart_auxiliaryK D b e A P Z rot p2).filter_mono (ae_mono Measure.restrict_le_self)]
     with k red reg aux
   intro F ε r
   have entries : S.H = Frame.block (hessian (pairedEnergy D) (doubled b))

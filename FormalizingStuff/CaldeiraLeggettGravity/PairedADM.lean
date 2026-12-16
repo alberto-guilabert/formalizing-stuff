@@ -107,15 +107,13 @@ end JetSymbol
 
 variable (e : Coordinates C) (A : (C → ℝ) →ₗ[ℝ] (J → ℝ))
     (P : DerivativePart J C) (Z : Matrix (J × Fin 2) (I × Fin 2) Poly)
-    {G : Type} [Group G] [MeasurableSpace G] [MeasurableInv G] {μ : Measure G}
-    [IsInvInvariant μ]
 
 theorem chart_auxiliaryK (rot : RotationData e D b A)
-    (frames : MomentumFrames μ D.energy b A) (p9 : frames.P9) :
+    (p2 : kineticTest e D b A spinTwo) :
     ∀ᵐ k : Wave,
       let aux := (ADMJets D b A P Z).auxiliary (basis e.paired) k
       IsUnit (Frame.block (hessian (pairedEnergy D) (doubled b)) aux aux).det := by
-  filter_upwards [auxiliary_regular D b A P Z e rot frames p9] with k hk
+  filter_upwards [auxiliary_regular D b A P Z e rot p2] with k hk
   dsimp only
   rw [JetSymbol.auxiliary_block _ _ _ _ (paired_entries D b)]
   exact hk

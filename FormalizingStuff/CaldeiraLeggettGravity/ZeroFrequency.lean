@@ -1,6 +1,6 @@
 module
 
-public import FormalizingStuff.CaldeiraLeggettGravity.KineticCovariance
+public import FormalizingStuff.CaldeiraLeggettGravity.HomogeneousKinetic
 
 /-! # The zero mode of the full polynomial momentum symbol
 
@@ -122,20 +122,17 @@ theorem zero_on_pair (x : Fin 2 → Tensor) :
 
 end SpatialMomentum.Coordinates
 
-variable {G : Type} [Group G] [MeasurableSpace G] [MeasurableInv G] {μ : Measure G}
-    [IsInvInvariant μ]
-
-theorem full_polynomial (frames : MomentumFrames μ D.energy b A) (p9 : frames.P9) :
+theorem full_polynomial (hk : IsUnit (kinetic D b A).det) :
     (ADMJets D b A P Z).K.det ≠ 0 := by
   apply polynomial_det_ne_zero
   rw [zero_kinetic]
-  exact copies_unit (frames.full D.smooth.contDiffAt p9)
+  exact copies_unit hk
 
 theorem auxiliary_regular (e : Coordinates C) (rot : RotationData e D b A)
-    (frames : MomentumFrames μ D.energy b A) (p9 : frames.P9) :
+    (p2 : kineticTest e D b A spinTwo) :
     ∀ᵐ k : Wave, IsUnit (((basis e.paired).map (ev k))ᵀ *
       (ADMJets D b A P Z).K.map (ev k) * (basis e.paired).map (ev k)).det :=
   regular_of_covariance e.paired _ e.faithful (e.operator (kinetic D b A))
-    (fun x _ => e.zero_on_pair D b A P Z x) rot.covariance (spin_injective e frames p9)
+    (fun x _ => e.zero_on_pair D b A P Z x) rot.covariance (spinTwo_injective p2)
 
 end FormalizingStuff.CaldeiraLeggettGravity.FourierStability
