@@ -2,6 +2,9 @@
 
 Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/abs/2612.14761v2), revised 14 December 2026. Equation numbers refer to [version 2](https://arxiv.org/pdf/2612.14761v2).
 
+**Want to contribute? Copy and paste into Codex:**
+> Continue the formalization at https://github.com/alberto-guilabert/formalizing-stuff (branch `formalize/2612.14761v2`). Follow the README and submit a PR.
+
 **Partial formalization.** Lean derives B1–B3 and the Caldeira–Leggett reduction in a supplied homogeneous spin chart. For a common ADM jet model, Lean constructs retained momentum coordinates and stationary localized frames almost everywhere under explicit symmetry, canonical and analytic tests. The latest committed extension defines concrete ADM fields, evaluates the regulated homogeneous action, derives pure gravitational momentum transformations, identifies the homogeneous kinetic tests, constructs physical polynomial jet insertions, and constructs a canonical homogeneous bath complement preserved by time reversal. The full field-to-sector implication from P1–P9 and M1–M9 remains open.
 
 ## Formalization progress
