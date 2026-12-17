@@ -46,32 +46,32 @@ private def whole : MomentumFrames (Measure.dirac (1 : Unit)) (homogeneous D) x 
   span := fun _ u => ⟨u, one_proj _ _ _⟩
   includeπ := fun _ u => ⟨u,rfl⟩
 
-def bathSpace (T : State B →ₗ[ℝ] State B) : Submodule ℝ (State B) :=
-  LinearMap.range ((timeFrame T).position.coprod (timeFrame T).impulse)
+def liftSpace (L : Metric →ₗ[ℝ] State B) : Submodule ℝ (State B) :=
+  LinearMap.range ((liftFrame L).position.coprod (liftFrame L).impulse)
 
 /-- P8 on unshifted environmental rays suffices. The graph changes the
 momentum branch by a linear function of the perturbation parameter. -/
-theorem shifted_stability (T : State B →ₗ[ℝ] State B) (F : Flux B d)
+theorem lift_stability (L : Metric →ₗ[ℝ] State B) (F : Flux B d)
     (cell : ℝ → Set Wave) (vol : ∀ V > 0, volume.real (cell V) = V)
     (p8 : ∀ q p : B → ℝ, q ≠ 0 ∨ p ≠ 0 → ∀ π,
       Fixed (homogeneous D) x (gravity B).toContinuousLinearMap (state 0 0 0 q p) π →
       ∃ c : ℝ, 0 < c ∧ Tendsto (fun V => V⁻¹ * deriv (deriv (fun r : ℝ =>
         hamiltonian D F (cell V) (fun _ => x + r • state 0 0 0 q p + gravity B (π r)))) 0)
           atTop (𝓝 c)) :
-    HomogeneousStability (homogeneous D) x (gravity B) (bathSpace T) := by
+    HomogeneousStability (homogeneous D) x (gravity B) (liftSpace L) := by
   rintro z ⟨⟨q,p⟩,rfl⟩ hn π hπ
-  change (timeFrame T).bath q p ≠ 0 at hn
-  change Fixed _ _ _ ((timeFrame T).bath q p) π at hπ
+  change (liftFrame L).bath q p ≠ 0 at hn
+  change Fixed _ _ _ ((liftFrame L).bath q p) π at hπ
   have nz : q ≠ 0 ∨ p ≠ 0 := by
     by_contra! h
     exact hn (by simp [Frame.bath, h.1, h.2])
-  let w := -((graph T)ᵀ *ᵥ p)
+  let w := -((liftGraph L)ᵀ *ᵥ p)
   let ψ := fun r : ℝ => r • w + π r
-  have hb : (timeFrame T).bath q p = state 0 0 0 q p + gravity B w := by
-    rw [time_bath]
+  have hb : (liftFrame L).bath q p = state 0 0 0 q p + gravity B w := by
+    rw [lift_bath]
     funext i
     rcases i with i | i | i | i | i <;> simp [gravity, state, w]
-  have he (r : ℝ) : x + r • (timeFrame T).bath q p + gravity B (π r) =
+  have he (r : ℝ) : x + r • (liftFrame L).bath q p + gravity B (π r) =
       x + r • state 0 0 0 q p + gravity B (ψ r) := by
     rw [hb, smul_add, show ψ r = _ from rfl, map_add, map_smul]
     abel
@@ -88,8 +88,23 @@ theorem shifted_stability (T : State B →ₗ[ℝ] State B) (F : Flux B d)
   change V⁻¹ * deriv (deriv (fun r : ℝ => hamiltonian D F (cell V)
       (fun _ => x + r • state 0 0 0 q p + gravity B (ψ r)))) 0 =
     V⁻¹ * deriv (deriv (fun r : ℝ => V * homogeneous D
-      (x + r • (timeFrame T).bath q p + gravity B (π r)))) 0
+      (x + r • (liftFrame L).bath q p + gravity B (π r)))) 0
   simp only [hamiltonian_constant, vol V hv, he]
+
+def bathSpace (T : State B →ₗ[ℝ] State B) : Submodule ℝ (State B) :=
+  liftSpace (evenMetric T)
+
+/-- P8 on unshifted environmental rays suffices. The graph changes the
+momentum branch by a linear function of the perturbation parameter. -/
+theorem shifted_stability (T : State B →ₗ[ℝ] State B) (F : Flux B d)
+    (cell : ℝ → Set Wave) (vol : ∀ V > 0, volume.real (cell V) = V)
+    (p8 : ∀ q p : B → ℝ, q ≠ 0 ∨ p ≠ 0 → ∀ π,
+      Fixed (homogeneous D) x (gravity B).toContinuousLinearMap (state 0 0 0 q p) π →
+      ∃ c : ℝ, 0 < c ∧ Tendsto (fun V => V⁻¹ * deriv (deriv (fun r : ℝ =>
+        hamiltonian D F (cell V) (fun _ => x + r • state 0 0 0 q p + gravity B (π r)))) 0)
+          atTop (𝓝 c)) :
+    HomogeneousStability (homogeneous D) x (gravity B) (bathSpace T) :=
+  lift_stability D x (evenMetric T) F cell vol p8
 
 /-- Whole homogeneous canonical sector, using (35) on a cell of volume
 one. The P9 tests concern the trace and traceless momentum columns.

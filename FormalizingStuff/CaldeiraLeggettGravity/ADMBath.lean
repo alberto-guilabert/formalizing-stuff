@@ -29,21 +29,23 @@ def impulseMap (B : Type) : State B →ₗ[ℝ] (B → ℝ) where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-def graph := LinearMap.toMatrix' ((positionMap B).comp (evenMetric T))
+variable (L : Metric →ₗ[ℝ] State B)
+
+def liftGraph := LinearMap.toMatrix' ((positionMap B).comp (L))
 
 omit [Fintype B] in
-theorem graph_apply (h) : graph T *ᵥ h = position (evenMetric T h) :=
+theorem liftGraph_apply (h) : liftGraph L *ᵥ h = position (L h) :=
   LinearMap.toMatrix'_mulVec _ _
 
-def timeFrame : Frame (State B) (Fin 6) (Fin 6) B where
-  metric := evenMetric T
+def liftFrame : Frame (State B) (Fin 6) (Fin 6) B where
+  metric := L
   momentum := gravity B
   position :=
     { toFun := fun q => state 0 0 0 q 0
       map_add' := by intro u v; funext i; rcases i with i | i | i | i | i <;> simp [state]
       map_smul' := by intro a u; funext i; rcases i with i | i | i | i | i <;> simp [state] }
   impulse :=
-    { toFun := fun p => state 0 0 (-(graph T)ᵀ *ᵥ p) 0 p
+    { toFun := fun p => state 0 0 (-(liftGraph L)ᵀ *ᵥ p) 0 p
       map_add' := by
         intro u v
         funext i
@@ -53,16 +55,105 @@ def timeFrame : Frame (State B) (Fin 6) (Fin 6) B where
         funext i
         rcases i with i | i | i | i | i <;> simp [state, mulVec_smul] }
 
-theorem time_bath (q p) :
-    (timeFrame T).bath q p = state 0 0 (-((graph T)ᵀ *ᵥ p)) q p := by
+theorem lift_bath (q p) :
+    (liftFrame L).bath q p = state 0 0 (-((liftGraph L)ᵀ *ᵥ p)) q p := by
   funext i
-  rcases i with i | i | i | i | i <;> simp [Frame.bath, timeFrame, state, neg_mulVec]
+  rcases i with i | i | i | i | i <;> simp [Frame.bath, liftFrame, state, neg_mulVec]
+
+theorem lift_canonical (q p u v) :
+    theta B ((liftFrame L).bath q p) ((liftFrame L).bath u v) = p ⬝ᵥ u := by
+  rw [lift_bath, lift_bath]
+  change (-((liftGraph L)ᵀ *ᵥ p)) ⬝ᵥ 0 + p ⬝ᵥ u = _
+  rw [dotProduct_zero, zero_add]
+
+
+def graph := liftGraph (evenMetric T)
+
+omit [Fintype B] in
+theorem graph_apply (h) : graph T *ᵥ h = position (evenMetric T h) :=
+  liftGraph_apply _ h
+
+def timeFrame := liftFrame (evenMetric T)
+
+theorem time_bath (q p) :
+    (timeFrame T).bath q p = state 0 0 (-((graph T)ᵀ *ᵥ p)) q p :=
+  lift_bath _ q p
 
 theorem canonical (q p u v) :
-    theta B ((timeFrame T).bath q p) ((timeFrame T).bath u v) = p ⬝ᵥ u := by
-  rw [time_bath, time_bath]
-  change (-((graph T)ᵀ *ᵥ p)) ⬝ᵥ 0 + p ⬝ᵥ u = _
-  rw [dotProduct_zero, zero_add]
+    theta B ((timeFrame T).bath q p) ((timeFrame T).bath u v) = p ⬝ᵥ u :=
+  lift_canonical _ q p u v
+
+section GeneralLift
+variable (val : ∀ h, metric (L h) = h)
+include val
+
+theorem test_lift (x : State B) (h : Metric) :
+    theta B x (L h) = (momentum x + (liftGraph L)ᵀ *ᵥ impulse x) ⬝ᵥ h := by
+  rw [theta_apply, val, add_dotProduct, dotProduct_comm ((liftGraph L)ᵀ *ᵥ _),
+    dotProduct_transpose_mulVec, liftGraph_apply]
+
+/-- The corrected bath is the kernel of the canonical tests against
+the metric lift inside the fixed-geometry variations. -/
+theorem recover_lift (x : State B) (hl : lapseShift x = 0) (hm : metric x = 0)
+    (orth : ∀ h, theta B x (L h) = 0) :
+    x = (liftFrame L).bath (position x) (impulse x) := by
+  rw [lift_bath]
+  refine state_ext hl hm ?_ rfl rfl
+  change momentum x = -((liftGraph L)ᵀ *ᵥ impulse x)
+  apply eq_neg_of_add_eq_zero_left
+  funext i
+  have h := orth (Pi.single i 1)
+  rw [test_lift L val, dotProduct_single_one] at h
+  exact h
+
+
+theorem lift_orth (q p h) : theta B ((liftFrame L).bath q p) (L h) = 0 := by
+  rw [test_lift L val, lift_bath]
+  change (-((liftGraph L)ᵀ *ᵥ p) + (liftGraph L)ᵀ *ᵥ p) ⬝ᵥ h = 0
+  rw [neg_add_cancel, zero_dotProduct]
+
+/-- The entire frame pulls the canonical one-form back to Darboux form. -/
+theorem lift_pairing (zero : ∀ h y, theta B (L h) y = 0) (h q π p u v w z) :
+    theta B ((liftFrame L).lift h q π p) ((liftFrame L).lift u v w z) =
+      π ⬝ᵥ u + p ⬝ᵥ v := by
+  let F := liftFrame L
+  have form (i j k m) : F.lift i j k m = L i + gravity B k + F.bath j m := by
+    simp only [F, Frame.lift, Frame.bath, liftFrame]
+    abel
+  have orth : theta B (F.bath q p) (L u) = 0 := lift_orth L val q p u
+  have hm : metric (F.bath v z) = 0 := by rw [lift_bath]; rfl
+  change theta B (F.lift _ _ _ _) (F.lift _ _ _ _) = _
+  rw [form, form]
+  simp only [map_add, LinearMap.add_apply, zero, gravity_theta, theta_gravity, val, hm,
+    dotProduct_zero, orth, zero_add, add_zero]
+  exact congrArg (π ⬝ᵥ u + ·) (lift_canonical L q p v z)
+
+/-- Every variation of the canonical variables at fixed lapse and shift
+has coordinates in the constructed frame. -/
+theorem lift_covers (he : ∀ h, lapseShift (L h) = 0) (x : State B) (hl : lapseShift x = 0) :
+    ∃ h q π p, (liftFrame L).lift h q π p = x := by
+  let h := metric x
+  let y := x - L h
+  let π := momentum y + (liftGraph L)ᵀ *ᵥ impulse y
+  let z := y - gravity B π
+  have hz : lapseShift z = 0 := by
+    change lapseShift x - lapseShift (L h) - 0 = 0
+    rw [hl, he h, sub_zero, sub_zero]
+  have hm : metric z = 0 := by
+    change h - metric (L h) - 0 = 0
+    rw [val, sub_self, sub_zero]
+  have ho (u) : theta B z (L u) = 0 := by
+    unfold z
+    rw [map_sub, LinearMap.sub_apply, test_lift L val y, theta_gravity, val]
+    exact sub_self _
+  have hb := recover_lift L val z hz hm ho
+  refine ⟨h, position z, π, impulse z, ?_⟩
+  calc
+    _ = L h + gravity B π + (liftFrame L).bath (position z) (impulse z) := by
+      simp only [Frame.lift, Frame.bath, liftFrame]
+      abel
+    _ = x := by rw [← hb]; unfold z y; abel
+end GeneralLift
 
 omit [Fintype B] in
 theorem even_fixed (sq : ∀ x, T (T x) = x) (h) :
@@ -80,23 +171,15 @@ theorem even_value (h) : metric (evenMetric T h) = h := by
   rw [geom, show metric (geometry B h) = h from rfl, ← two_smul ℝ, inv_smul_smul₀ (by norm_num)]
 
 theorem test_even (x : State B) (h : Metric) :
-    theta B x (evenMetric T h) = (momentum x + (graph T)ᵀ *ᵥ impulse x) ⬝ᵥ h := by
-  rw [theta_apply, even_value T geom, add_dotProduct, dotProduct_comm ((graph T)ᵀ *ᵥ _),
-    dotProduct_transpose_mulVec, graph_apply]
+    theta B x (evenMetric T h) = (momentum x + (graph T)ᵀ *ᵥ impulse x) ⬝ᵥ h :=
+  test_lift _ (even_value T geom) x h
 
 /-- The corrected bath is the kernel of the canonical tests against
 the even metric lift inside the fixed-geometry variations. -/
 theorem recover_bath (x : State B) (hl : lapseShift x = 0) (hm : metric x = 0)
     (orth : ∀ h, theta B x (evenMetric T h) = 0) :
-    x = (timeFrame T).bath (position x) (impulse x) := by
-  rw [time_bath]
-  refine state_ext hl hm ?_ rfl rfl
-  change momentum x = -((graph T)ᵀ *ᵥ impulse x)
-  apply eq_neg_of_add_eq_zero_left
-  funext i
-  have h := orth (Pi.single i 1)
-  rw [test_even T geom, dotProduct_single_one] at h
-  exact h
+    x = (timeFrame T).bath (position x) (impulse x) :=
+  recover_lift _ (even_value T geom) x hl hm orth
 
 variable (sq : ∀ x, T (T x) = x) (l : ∀ x, lapseShift x = 0 → lapseShift (T x) = 0)
     (law : ∀ x y, (-1 : ℝ) * theta B (T x) (T y) = theta B x y)
@@ -143,28 +226,15 @@ omit l in
 theorem frame_pairing (h q π p u v w z) :
     theta B ((timeFrame T).lift h q π p) ((timeFrame T).lift u v w z) =
       π ⬝ᵥ u + p ⬝ᵥ v := by
-  let F := timeFrame T
-  have form (i j k m) : F.lift i j k m = evenMetric T i + gravity B k + F.bath j m := by
-    simp only [F, Frame.lift, Frame.bath, timeFrame]
-    abel
-  have zero (i) (y : State B) : theta B (evenMetric T i) y = 0 := by
-    have hz (x) : theta B (geometry B i) x = 0 := by
-      change (0 : Metric) ⬝ᵥ metric x + (0 : B → ℝ) ⬝ᵥ position x = 0
-      rw [zero_dotProduct, zero_dotProduct, zero_add]
-    have ht := law (geometry B i) (T y)
-    rw [sq, hz, neg_one_mul, neg_eq_zero] at ht
-    simp only [evenMetric, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
-      map_smul, map_add, hz, ht, add_zero, smul_zero]
-  have orth : theta B (F.bath q p) (evenMetric T u) = 0 := by
-    rw [test_even T geom, time_bath]
-    change (-((graph T)ᵀ *ᵥ p) + (graph T)ᵀ *ᵥ p) ⬝ᵥ u = 0
-    rw [neg_add_cancel, zero_dotProduct]
-  have hm : metric (F.bath v z) = 0 := by rw [time_bath]; rfl
-  change theta B (F.lift _ _ _ _) (F.lift _ _ _ _) = _
-  rw [form, form]
-  simp only [map_add, LinearMap.add_apply, zero, gravity_theta, theta_gravity, even_value T geom, hm,
-    dotProduct_zero, orth, zero_add, add_zero]
-  exact congrArg (π ⬝ᵥ u + ·) (canonical T q p v z)
+  apply lift_pairing _ (even_value T geom)
+  intro i y
+  have hz (x) : theta B (geometry B i) x = 0 := by
+    change (0 : Metric) ⬝ᵥ metric x + (0 : B → ℝ) ⬝ᵥ position x = 0
+    rw [zero_dotProduct, zero_dotProduct, zero_add]
+  have ht := law (geometry B i) (T y)
+  rw [sq, hz, neg_one_mul, neg_eq_zero] at ht
+  simp only [evenMetric, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
+    map_smul, map_add, hz, ht, add_zero, smul_zero]
 
 omit law in
 /-- Obtain (90) for the full homogeneous canonical variables directly
@@ -196,29 +266,9 @@ omit sq law in
 has coordinates in the constructed frame. -/
 theorem covers (x : State B) (hl : lapseShift x = 0) :
     ∃ h q π p, (timeFrame T).lift h q π p = x := by
-  let h := metric x
-  let y := x - evenMetric T h
-  let π := momentum y + (graph T)ᵀ *ᵥ impulse y
-  let z := y - gravity B π
-  have he : lapseShift (evenMetric T h) = 0 := by
-    change (2 : ℝ)⁻¹ • ((0 : Fin 4 → ℝ) + lapseShift (T (geometry B h))) = 0
-    rw [l _ rfl, add_zero, smul_zero]
-  have hz : lapseShift z = 0 := by
-    change lapseShift x - lapseShift (evenMetric T h) - 0 = 0
-    rw [hl, he, sub_zero, sub_zero]
-  have hm : metric z = 0 := by
-    change h - metric (evenMetric T h) - 0 = 0
-    rw [even_value T geom, sub_self, sub_zero]
-  have ho (u) : theta B z (evenMetric T u) = 0 := by
-    unfold z
-    rw [map_sub, LinearMap.sub_apply, test_even T geom y, theta_gravity, even_value T geom]
-    exact sub_self _
-  have hb := recover_bath T geom z hz hm ho
-  refine ⟨h, position z, π, impulse z, ?_⟩
-  calc
-    _ = evenMetric T h + gravity B π + (timeFrame T).bath (position z) (impulse z) := by
-      simp only [Frame.lift, Frame.bath, timeFrame]
-      abel
-    _ = x := by rw [← hb]; unfold z y; abel
+  apply lift_covers _ (even_value T geom) _ x hl
+  intro h
+  change (2 : ℝ)⁻¹ • ((0 : Fin 4 → ℝ) + lapseShift (T (geometry B h))) = 0
+  rw [l _ rfl, add_zero, smul_zero]
 
 end FormalizingStuff.CaldeiraLeggettGravity.ADMField
