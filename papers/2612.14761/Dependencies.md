@@ -7,65 +7,89 @@ postulate is installed as a Lean axiom.
 
 ## Resume here — homogeneous reduction
 
-**Verified endpoint.** `ADMField.reduction` in [ADMReduction.lean](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean)
-returns `Frame.Connected` for the six metric coordinates and the entire
-bath at fixed lapse and shift. It uses the identity projector on this
-joint system. `frame_pairing` gives the canonical one-form before the
-exchange, `covers` gives coordinates for every variation on that slice,
-and `time_normal` proves (90). `shifted_stability` transfers the stability
-test through the momentum correction by replacing the branch with
-$\pi(r)+r w$, where $w=-L^T p$. No independent stability condition
-on the corrected bath is used.
+**Verified endpoint.** [`ADMField.endpoint_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean)
+starts from `density H smooth` at `background q p`. Its conclusion combines
+`BulkDecomposition` for unrestricted variations and `Realized` for each of
+the scalar and spin-two projections. Each chart covers exactly its projector
+range at zero multiplier variation, with the original metric and gravitational
+momentum insertions. The canonical one-form uses the Gram matrix of those
+insertions. After the parity exchange each chart satisfies `Frame.Connected`.
+These are conditional reductions. The full implication from (9) remains open.
 
-**Inputs still explicit in that theorem**
+**What Lean now supplies**
 
-* A finite real bath, a smooth `Energy B d`, background and spatial
-  divergence in volume form. Specialize to `density H smooth` and
-  `background q p` for the ADM interpretation. Identify the surface
-  expression (11) with that divergence and justify the allowed endpoint
-  data. Cells have volume $V$ for $V>0$.
-* Exact (35) on the homogeneous affine histories of the unit cell,
-  a positive time interval, linear rotations and an involutive reversal
-  fixing the background, the spatial metric law and preservation of
-  zero multiplier variations. The signed one-form argument uses
-  variable endpoint data. Invariance up to a total derivative on one
-  fixed-endpoint class alone does not supply that argument.
-* P6 on constant pure momentum variations, P8 on every nonzero
-  unshifted bath ray and local $C^1$ branch through zero satisfying
-  the zero-velocity equation, and P9 for the explicit trace and
-  trace-free `spinBlock` determinants. The inverse function theorem
-  provides a branch. Justify the identification of these tests with
-  (24)–(26) and the corrected coefficients after (87).
+* [TensorSpin](../../FormalizingStuff/CaldeiraLeggettGravity/TensorSpin.lean)
+  and [TensorProjector](../../FormalizingStuff/CaldeiraLeggettGravity/TensorProjector.lean)
+  use the five trace-free coordinates of the P9 test. Averaging rank-one
+  maps gives intertwiners. The scalar-action lemma and a trace calculation
+  fix the factor five in the real character. No invertibility of the
+  averaged map or classification of bath representations is assumed.
+* [ADMProjectors](../../FormalizingStuff/CaldeiraLeggettGravity/ADMProjectors.lean)
+  and [ADMSectors](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSectors.lean)
+  prove idempotence, mutual annihilation, the projected metric and pure
+  momentum laws, and commutation with time derivatives. `split_spins`
+  splits both terms of the quadratic integrand. The residual is killed by
+  both projections and has zero metric variation. Its other spins need no
+  individual classification. `spinFrames_P9` identifies the two determinants.
+* [ProjectedReduction](../../FormalizingStuff/CaldeiraLeggettGravity/ProjectedReduction.lean)
+  keeps the diagonal blocks of the even metric lift relative to a spin
+  projection and its complement. [BathProjection](../../FormalizingStuff/CaldeiraLeggettGravity/BathProjection.lean)
+  derives the transpose impulse projection from the one-form, takes a basis
+  of the position range and constructs its dual. `lift_stability` transfers
+  the unshifted P8 test via the linear correction to the momentum branch.
+  [`spin_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSpinReduction.lean)
+  applies `Frame.homogeneous_reduction` separately to both charts.
+  [`ADMField.reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean)
+  remains available for the whole fixed-multiplier system.
+* [`unrestricted_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMUnrestricted.lean)
+  combines this result with the static canonical equation and either the
+  translation generator identity or the static unit-shift test. The newer
+  `endpoint_reduction` derives the canonical equation and the generator
+  identity at the homogeneous background using the two action tests below.
+  It proves the split pointwise in variations and velocities, including
+  the derivative identities for differentiable histories.
 
-**Next steps in dependency order**
+**Remaining inputs and next steps, in dependency order**
 
-1. Use [ADMConstraints.lean](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstraints.lean)
-   and [ADMTranslations.lean](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslations.lean)
-   to pass from unrestricted homogeneous variations to the canonical
-   slice. `drop_multipliers` applies the static Euler equation and the
-   translation-generator identity at the background. Alternatively,
-   `eliminate` takes canonical stationarity and equality of regulated
-   static actions near the background after adding each unit shift
-   with the canonical fields unchanged. Derive one of these translation
-   laws from P2 and the canonical field action. The unit-shift test
-   requires justification of the canonical pullback and the cell and
-   endpoint terms. The tests are alternatives. Neither is established
-   here solely by rotation invariance.
-2. [ADMSpin.lean](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSpin.lean)
-   uses an integrable linear group action and normalized left-invariant
-   measure. `split_bulk` separates the invariant and residual terms of
-   the quadratic integrand. `scalar_metric` and `scalar_momentum`
-   identify the trace and trace-free components under rotations covering
-   SO(3). Instantiate the action and integration hypotheses. Show that
-   projection commutes with time differentiation on admissible histories.
-   The residual bath may contain other spins. Construct the spin-2
-   environmental projector, prove orthogonality to the discarded spins,
-   and obtain canonical bath and metric lifts compatible with rotations
-   and reversal. The two-element time average alone does not prove this.
-3. Compose the two preceding results with the canonical reduction for
-   each retained spin. Keep the joint theorem as a separate result.
-   The original implication from the full premise list is open.
-   No counterexample to that implication is claimed.
+1. Establish the canonical pullback in `translateHistory` from P2 and P4.
+   For an axis $i$, the test translates space by $z(t)e_i$ and adds
+   $z'(t)e_i$ to the shift. All other canonical components are evaluated
+   at the translated point. Prove this law in the paper's canonical
+   variables and control the regulator and boundary terms. The required
+   test is that the difference of the two actions divided by $V$ tends
+   to zero for each nearby pulse variation. For these homogeneous
+   histories `equal_on_cell` converts that limit to exact equality.
+   This is the remaining P2 input, not a consequence of rotation symmetry.
+2. Instantiate P6 on the canonical variations $r f(t)u$, where
+   $f(t)=(t-a)(b-t)$, with zero variation of the multipliers. The
+   translation test uses $z=f^2$ and canonical variation $r z'(t)u$.
+   Both the displacement and its velocity vanish at the endpoints.
+   `trial_derivative` differentiates the regulated action, and
+   `dirichlet_constraints` isolates the shift rows using
+   $\int_a^b (z')^2\,dt>0$. Justify stationarity of the unit-lapse action from the field
+   equations on these admissible variations.
+3. Identify the finite canonical field and smooth finite-jet densities,
+   volume-divergence form of (11), and cells of volume $V>0$. Supply a
+   compact group covering SO(3), a normalized left- and inversion-invariant
+   measure, and a linear field action with continuous orbits. Check the
+   group law, background invariance, tensor metric law, preservation of
+   zero multiplier variations and commutation with the linear involutive
+   time reversal. The rotation and reversal tests still require exact
+   (35) on a unit cell for affine paths over a positive time interval
+   **with varying endpoint data**. Equality modulo endpoint terms on
+   one Dirichlet class alone does not justify the signed one-form law.
+4. Identify (24)–(26) and the corrected coefficients after (87) with
+   P8 on nonzero unshifted bath rays and local $C^1$ fixed-velocity
+   branches through zero, and P9 on `spinBlock D x spinZero` and
+   `spinBlock D x spinTwo`. Branch existence follows from the full
+   momentum inverse function theorem. The physical admissibility and
+   normalization of the tests remain to be shown.
+5. Pass from the homogeneous quadratic integrand to admissible projected
+   solutions, including the inherited constraints and the canonical
+   two-form after the parity exchange. Apply `Frame.Connected.dynamics`.
+   The general field expansion and localized analytic interface below
+   remain separate obligations. No counterexample to the original
+   implication is claimed.
 
 ## Physical and mathematical inputs
 
@@ -85,16 +109,16 @@ on the corrected bath is used.
   and continuous Schwartz families. For `integrated_split`, the product
   family must also be continuous in Schwartz space, and the error measurable.
   These are explicit analytic obligations for the field implementation.
-* **Symmetry.** Real isotypic decomposition and character orthogonality
-  (B1)–(B3), the spin and helicity classification, and orthonormal
-  polarization frames are standard representation-theoretic inputs.
-  `no_mixing` takes the zero projection of the other component as an input.
-  Integrability of the Haar averages and the stated invariance properties
-  of the measure are required. The bilinear form may be degenerate.
+* **Symmetry.** The homogeneous scalar and tensor projectors are derived
+  under the group and continuity assumptions above. General real
+  isotypic decomposition, helicity classification and orthonormal
+  polarization frames remain inputs for the localized analysis.
+  `no_mixing` requires the other component to have zero projection.
+  The bilinear form may be degenerate.
 * **Sector dynamics.** The finite theorem takes symmetric matrices,
   parity and stability. The upstream theorems below compute the matrices
-  and discharge these conditions for supplied homogeneous frames and
-  for localized frames constructed from the tests below. P9 permits an
+  and discharge these conditions for the two constructed homogeneous frames
+  and for localized frames constructed from the tests below. P9 permits an
   indefinite kinetic form. Vacuum matching (108) remains a prescription.
   The cancellation in (109) uses static covariance separately.
 * **Dynamics of solutions.** `Solution.motion` constructs `MotionAt` from
@@ -141,7 +165,8 @@ obligations for the ADM field theory.
    `Variation.fixed_second` computes the constrained derivative from
    a critical tangent. `Frame.spin_stable` tests that tangent against
    all momentum directions by self-adjointness of the projection.
-4. `Frame.homogeneous_reduction` combines these results. Its homogeneous
+4. `Frame.homogeneous_reduction` combines these results. The concrete
+   `endpoint_reduction` above supplies its two homogeneous frames. The
    interpretation of (26) tests the normalized energy of every local
    $C^1$ fixed-velocity branch through the background, using $H_V=V H$.
    Establish this identification for the regulated action and its
@@ -254,8 +279,8 @@ obligations for the ADM field theory.
 | Location | What remains to be proved or constructed |
 | --- | --- |
 | §§I–III, (1)–(31) | Instantiate the pointwise density with the fields and spatial derivatives, including the metric and environmental canonical potential. Identify the regulated bulk integral and boundary terms on admissible histories, derive the first-variation and boundary limits (28)–(31) including temporal endpoints, and justify the homogeneous volume scaling and localized differentiations. |
-| §IV.B, Appendix A | Instantiate the finite monomial expansion with those densities. Prove that the spatial jet integrals used in `JetAverage` vanish by integration by parts, that the averages commute with time derivatives and that each boundary flux satisfies the decay and area hypotheses. Discharge the background and translation inputs to the two proofs of (42) described above. The convergence proof uses exhaustion, without the sharp tail rate in (A7). |
-| §IV.A,C,D, Appendix B | Restrict the regulated symmetry to the affine tests, construct the invariant bath subspace using the averaged shear (B11)–(B12), and instantiate the real spin and helicity actions and character identities. Verify the little-group action on the paired jet insertion. Treat (B13)–(B15) for the alternative group hypotheses. Derive the paired Plancherel formula including the Jacobian, the complete half-space action and the integrated static test. |
+| §IV.B, Appendix A | Instantiate the finite monomial expansion with those densities. Prove that the spatial jet integrals used in `JetAverage` vanish by integration by parts, that the averages commute with time derivatives and that each boundary flux satisfies the decay and area hypotheses. Derive the physical translation and background stationarity tests for (42) as described above. The convergence proof uses exhaustion, without the sharp tail rate in (A7). |
+| §IV.A,C,D, Appendix B | Justify the regulated affine tests and instantiate the homogeneous rotation action and measure. The two retained homogeneous charts now follow by projection. For localized fields construct the canonical bath subspace, prove the helicity character identities and verify the little-group action on the paired jet insertion. Treat (B13)–(B15) for the alternative group hypotheses. Derive the paired Plancherel formula including the Jacobian, the complete half-space action and the integrated static test. |
 | §V, Appendix C | Supply the full Poisson-gauge map, the Einstein–Hilbert expansion through (79), the spin and TT bases and the derivative identifications in (C1)–(C11). Check which momentum variables are held fixed in each derivative. Construct the measure and direct integral in (73)–(74). |
 | §VI.C, footnote 11 | `ADMField.localized` uses the concrete momentum, bath and full polynomial symbols. Derive their action on actual Fourier transforms of the field jets, including normalization, and identify the corrected homogeneous P9 tests. Construct the real-field branch and prove the limit and pairing statements of `LocalModel.Analysis`. Construct the canonical metric and bath layout and verify its symmetry and inclusion tests. Prove measurability of the oscillator bases for direct integration. |
 | Appendix D | Supply the differentiable action of spatial linear maps on the complete background, covariance of the static field equations, their derivative blocks and the right inverse of the coordinate map on symmetric tensors. If external data are prescribed as in (D3), covariance may fail. The theorem does not infer cancellation in that setting. |
@@ -295,10 +320,10 @@ $$
 longitudinal and TT components at every nonzero wavevector.
 `SpatialMomentum.orthogonal` proves that the longitudinal momenta pair
 to zero with the retained velocities. The polynomial basis inserts
-both real Fourier components. `SpatialMomentum.scalar_action` uses
+both real Fourier components. `SpatialMomentum.scalar_on_traceless` uses
 explicit elements of SO(3) to show that a rotation-equivariant operator
-acts by a scalar on trace-free symmetric tensors. The scalar is nonzero
-if the restriction is injective, with no sign assumption.
+acts by a scalar on trace-free symmetric tensors. `scalar_action` shows
+that the scalar is nonzero if the restriction is injective, with no sign assumption.
 `SpatialMomentum.regular_of_covariance` combines these facts with
 `regular_on_ray` to deduce almost-everywhere invertibility of the
 longitudinal kinetic block. The following chain connects this criterion
