@@ -73,13 +73,11 @@ private theorem span (A : Tensor) (sym : Aᵀ = A) (tr : A.trace = 0) :
       Matrix.smul_apply, Matrix.add_apply] <;>
     norm_num [d, f, cyc] at h ⊢ <;> linarith
 
-/-- The correction to the homogeneous kinetic form can have either sign.
-Rotational covariance and injectivity on spin 2 force its action there
-to be a nonzero scalar. -/
-theorem scalar_action (K : Tensor →ₗ[ℝ] Tensor)
-    (cov : ∀ R ∈ SO, ∀ A, Aᵀ = A → K (rotate R A) = rotate R (K A))
-    (inj : ∀ A : Tensor, Aᵀ = A → A.trace = 0 → K A = 0 → A = 0) :
-    ∃ c : ℝ, c ≠ 0 ∧ ∀ A : Tensor, Aᵀ = A → A.trace = 0 → K A = c • A := by
+/-- Every equivariant endomorphism acts by a scalar on the trace-free
+symmetric tensors. The scalar may vanish, as for a missing spin copy. -/
+theorem scalar_on_traceless (K : Tensor →ₗ[ℝ] Tensor)
+    (cov : ∀ R ∈ SO, ∀ A, Aᵀ = A → K (rotate R A) = rotate R (K A)) :
+    ∃ c : ℝ, ∀ A : Tensor, Aᵀ = A → A.trace = 0 → K A = c • A := by
   obtain ⟨rx,ry,rs,rt,rc⟩ := rotations
   obtain ⟨x,y,s,t⟩ := orbit
   have ds : dᵀ = d := by ext i j; fin_cases i <;> fin_cases j <;> simp [d]
@@ -90,10 +88,6 @@ theorem scalar_action (K : Tensor →ₗ[ℝ] Tensor)
     · rw [← cov _ rx _ ds, x]
     · rw [← cov _ ry _ ds, y]
     · rw [← cov _ rs _ ds, s, map_neg]
-  have nz : c ≠ 0 := by
-    intro e
-    have h := inj d ds (by norm_num [d, trace, Fin.sum_univ_succ]) (by rw [kd, e, zero_smul])
-    simpa [d] using congrArg (fun A : Tensor => A 0 0) h
   have lift (a : Tensor) (sa : aᵀ = a) (ka : K a = c • a) (R : Tensor) (r : R ∈ SO) :
       K (rotate R a) = c • rotate R a := by
     rw [cov R r _ sa, ka, rotate, Matrix.mul_smul, Matrix.smul_mul, rotate]
@@ -105,11 +99,25 @@ theorem scalar_action (K : Tensor →ₗ[ℝ] Tensor)
   have kff := lift f fs kf cyc rc
   have kff' := lift _ (by simp [rotate, fs, Matrix.mul_assoc] : (rotate cyc f)ᵀ = rotate cyc f)
     kff cyc rc
-  refine ⟨c,nz,fun A sym tr => ?_⟩
+  refine ⟨c,fun A sym tr => ?_⟩
   rw [span A sym tr]
   simp only [map_add, map_smul, kd, kdf, kf, kff, kff', smul_add]
   simp only [smul_comm c]
 
+/-- The correction to the homogeneous kinetic form can have either sign.
+Rotational covariance and injectivity on spin 2 force its action there
+to be a nonzero scalar. -/
+theorem scalar_action (K : Tensor →ₗ[ℝ] Tensor)
+    (cov : ∀ R ∈ SO, ∀ A, Aᵀ = A → K (rotate R A) = rotate R (K A))
+    (inj : ∀ A : Tensor, Aᵀ = A → A.trace = 0 → K A = 0 → A = 0) :
+    ∃ c : ℝ, c ≠ 0 ∧ ∀ A : Tensor, Aᵀ = A → A.trace = 0 → K A = c • A := by
+  obtain ⟨c,act⟩ := scalar_on_traceless K cov
+  refine ⟨c, ?_, act⟩
+  have ds : dᵀ = d := by ext i j; fin_cases i <;> fin_cases j <;> simp [d]
+  have dt : d.trace = 0 := by norm_num [d, trace, Fin.sum_univ_succ]
+  intro e
+  have h := inj d ds dt (by rw [act d ds dt, e, zero_smul])
+  simpa [d] using congrArg (fun A : Tensor => A 0 0) h
 
 /-- Combine the spin-2 calculation with the polynomial longitudinal basis.
 The zero mode must be identified with the homogeneous operator, acting on
