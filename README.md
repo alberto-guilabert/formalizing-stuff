@@ -12,6 +12,10 @@ lake exe cache get
 lake build
 ```
 
+## Formalizations
+
+[Caldeira–Leggett formulation of linearized gravity](papers/2612.14761/README.md) (arXiv:2612.14761v2) · [Proof dependency map](papers/2612.14761/README.md#proof-dependency-map) · [Open obligations](papers/2612.14761/Dependencies.md)
+
 ## Start a formalization
 
 Start each result or related group of results from `main` in its own branch.

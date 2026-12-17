@@ -1,9 +1,11 @@
 # Assumptions and outstanding proofs for arXiv:2612.14761v2
 
 [Version 2](https://arxiv.org/pdf/2612.14761v2) is the reference. The
-[proof index](README.md) identifies what Lean checks. This ledger records
+[proof index](README.md#3-proof-index) identifies what Lean checks. This ledger records
 what would still be needed for a theorem beginning with (9). No physical
 postulate is installed as a Lean axiom.
+
+[Overview](README.md#proof-dependency-map) · [Homogeneous](README.md#homogeneous-reduction) · [Localized](README.md#localized-reduction) · [Quantum](README.md#quantum-reduction) · [Full technical map](ProofMap.md)
 
 ## Resume here — homogeneous reduction
 
