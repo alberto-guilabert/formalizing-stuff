@@ -21,9 +21,9 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 | Overall formalization roadmap (weighted milestone score) | `████████████░░░░░░░░` 60% |
 | End-to-end implications from the original hypotheses (Section 1) | `░░░░░░░░░░░░░░░░░░░░` 0/5 closed |
 
-**10,584 lines of Lean 4 · 77 gravity source modules** at local proof commit `af17433`. This count includes comments and blank lines and excludes the root import.
+**12,133 lines of Lean 4 · 82 gravity source modules** at proof commit `a0854f8`. This count includes comments and blank lines and excludes the root import.
 
-**Local verification** passed for the four new modules and the updated root, including kernel replay. The transitive axiom audit covered 1,930 declarations in all 77 gravity modules. [Verification details](#4-verification).
+**Local verification** passed for all 6,868 build jobs. The transitive axiom audit covered 2,132 declarations in all 82 gravity modules. [Verification details](#4-verification).
 
 <details>
 <summary>How the progress estimate is calculated</summary>
@@ -165,6 +165,17 @@ flowchart TD
 ```
 
 **Open boundary issue.** The translation test fixes both temporal endpoints. The rotation and reversal argument uses affine histories with varying endpoint data. The [homogeneous checklist](Dependencies.md#resume-here--homogeneous-reduction) gives the exact tests. The earlier [joint reduction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean) keeps all six metric coordinates and the entire bath together.
+
+### From ambient motion to the homogeneous Langevin law
+
+[`ADM.homogeneous_from_canonical`](../../FormalizingStuff/CaldeiraLeggettGravity/SpinFrame.lean) gives a second conditional route for a finite homogeneous spin with dual metric and momentum bases. Starting from the unsplit canonical chart and a covering family of gravitational momentum frames, it extends the momentum basis in the character image and constructs dual configurations. The hypotheses include idempotence, preservation of the zero-multiplier slice, the physical metric pairing, the translation generator, action symmetry and the P8 and P9 tests.
+
+* [HomogeneousCells](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousCells.lean) recovers the static equation from fixed-endpoint variations and treats time reversal on the full interval.
+* [CanonicalShear](../../FormalizingStuff/CaldeiraLeggettGravity/CanonicalShear.lean) averages the metric insertion under reversal and preserves the physical fixed-velocity path when a bath vector acquires gravitational momentum.
+* [HomogeneousADM](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousADM.lean) derives (42) and removes pure multipliers from the projected variational equation.
+* [ProjectedDynamics](../../FormalizingStuff/CaldeiraLeggettGravity/ProjectedDynamics.lean) recovers the metric from the two-form and proves (111) for every existing twice differentiable ambient solution with a common oscillator basis.
+
+Identifying these inputs with the concrete Gram-matrix charts of `ADMField.endpoint_reduction` and establishing existence of the motions remain open.
 
 ### Localized reduction
 
@@ -344,7 +355,9 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 
 ## 4. Verification
 
-Lean and Mathlib are pinned to 4.36.0. At `af17433`, Lean compiled `ADMSpatial`, `FourierMeasure`, `PairedParseval`, `ADMFourier` and the updated root. All five passed `LeanChecker.replayFromImports`. The project audit passed for 1,930 declarations in 77 gravity modules. The gravity source scan found no placeholders or custom axioms. The last full Lake build and earlier replay results are recorded below.
+Lean and Mathlib are pinned to 4.36.0. The full build at `a0854f8` passed (6,868 jobs), and the axiom audit checked 2,132 declarations in 82 gravity modules. Kernel replay passed for `CanonicalShear`, `ProjectedDynamics`, `HomogeneousCells`, `HomogeneousADM`, `SpinFrame` and the updated root.
+
+At `af17433`, Lean compiled `ADMSpatial`, `FourierMeasure`, `PairedParseval`, `ADMFourier` and the updated root. All five passed `LeanChecker.replayFromImports`. The project audit passed for 1,930 declarations in 77 gravity modules. The gravity source scan found no placeholders or custom axioms. Earlier checkpoints are recorded below.
 
 | Check | Previous snapshot `c67f8c1` | Earlier snapshot `8b342e0` |
 | --- | --- | --- |
