@@ -60,3 +60,6 @@ public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationAction
 public import FormalizingStuff.CaldeiraLeggettGravity.ShortLoop
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMCanonicalFlow
 public import FormalizingStuff.CaldeiraLeggettGravity.LocalControl
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMLocalTranslations
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMFieldEquations
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationOrbit
