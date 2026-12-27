@@ -134,4 +134,75 @@ theorem Realizes.metric_readout {S : Spin μ (A).energy x}
     dotProduct_comm _ (j v), dotProduct_comm _ (j v)] at test
   exact test
 
+/-- The canonical construction and every realization of the endpoint
+chart measure the same projected metric. Their metric coordinates differ
+by the Gram matrix. Each uses its own fixed oscillator basis in (111). -/
+def SpinLangevin (μ : Measure G) (E : State B → ℝ) (x : State B)
+    (T : State B →ₗ[ℝ] State B) (P : State B → State B)
+    (j : (C → ℝ) →ₗ[ℝ] Metric) : Prop :=
+  let D := spinGram j
+  Realized E x T P j ∧ IsUnit D.det ∧
+  ∃ (S : Spin μ E x) (m : ℕ) (Y : Frame (State B) C C (Fin m)),
+    S.proj = P ∧ Y.momentum = (gravity B).comp j ∧
+    Y.Connected E x T 1 1 ∧ Y.Symplectic 1 (theta B) ∧ Y.ProjectedLaw S (theta B) ∧
+    ∀ (n : ℕ) (F : Frame (State B) C C (Fin n)) (X : Exchange (Fin n)),
+      Realizes E x T P j F X →
+      let Z := F.exchange X
+      let read := Z.pairedReadout D (theta B)
+      Z.Symplectic D (theta B) ∧ Z.ProjectedLawWith S (theta B) D read ∧
+      ∀ y, let h := fun i => read.h i (P y)
+           j h = metric (P y) ∧ (fun i => (Y.readout (theta B)).h i (P y)) = D *ᵥ h
+
+attribute [local instance] MomentumFrames.finite MomentumFrames.dec
+
+/-- Apply the canonical proof to the constant-field chart and identify
+its result with the original exchanged coordinates. No solution of a
+projected equation or normalization of the spin basis is supplied. -/
+theorem spin_langevin (R : MomentumFrames μ (A).energy x (gravity B)) (i : R.I)
+    (j : (R.C i → ℝ) →ₗ[ℝ] Metric) (col : R.J i = (gravity B).comp j)
+    (realized : Realized (A).energy x T (R.spin i).proj j)
+    (zero : ∀ y k, (A).first x y k = 0)
+    (p8 : HomogeneousStability (A).energy x (gravity B) (liftSpace (geometry B)))
+    (p9 : R.P9)
+    (idem : ∀ y, (R.spin i).proj ((R.spin i).proj y) = (R.spin i).proj y)
+    (slice : ∀ g y, lapseShift y = 0 → lapseShift ((R.spin i).ρ g y) = 0)
+    (tl : ∀ y, lapseShift y = 0 → lapseShift (T y) = 0)
+    (tm : ∀ y, metric (T y) = metric y)
+    (comm : ∀ g y, T ((R.spin i).ρ g y) = (R.spin i).ρ g (T y))
+    (rotation : (R.spin i).RotationAction (theta B))
+    {a b : ℝ} (ab : a < b) (symm : AffineSymmetry (A).energy (theta B) T (-1) a b)
+    (tx : T x = x) (sq : ∀ y, T (T y) = y) :
+    SpinLangevin μ (A).energy x T (R.spin i).proj j := by
+  have preserve (f : State B → State B) (hf : ∀ y, lapseShift y = 0 → lapseShift (f y) = 0)
+      (y : State B) (hy : ∀ k, (A).multiplier k y = 0) (k) :
+      (A).multiplier k (f y) = 0 := by
+    simp only [constant_multiplier] at hy ⊢
+    exact congrFun (hf y (funext hy)) k
+  have dual (v y) : theta B (R.J i v) y = v ⬝ᵥ dualMetric j B d ((A).jet y) := by
+    rw [col]
+    exact dualMetric_pair H smooth j v y
+  obtain ⟨m,Y,mom,result,form,read,law⟩ :=
+    ADM.homogeneous_from_canonical_of_tests (constant_chart H smooth) R i zero p8 p9 idem
+      (fun g => preserve _ (slice g)) (preserve _ tl) comm (dualMetric j B d) dual
+      (dualMetric_even H smooth j T tm) rotation ab symm tx sq (Or.inl rfl)
+  have hd : IsUnit (spinGram j).det := by
+    obtain ⟨_,_,_,r⟩ := realized
+    exact r.gram
+  refine ⟨realized,hd,R.spin i,m,Y,rfl,mom.trans col,result,form,law,?_⟩
+  intro n F X r
+  have can := F.exchange_symplectic (spinGram j) (theta B) X r.2.2.2.1
+  have cover := Realizes.covers H smooth (S := R.spin i) r zero idem slice rotation
+  have connected : (F.exchange X).Connected (A).energy x T 1 (spinGram j) := r.2.2.2.2
+  refine ⟨can,connected.projected_paired (A).smooth.contDiffAt (A).smooth.continuous
+    (R.spin i) rotation hd can cover,?_⟩
+  intro y
+  have span (u) : ∃ v, (R.spin i).proj (gravity B u) = gravity B (j v) := by
+    obtain ⟨v,hv⟩ := R.span i u
+    rw [col] at hv
+    exact ⟨v,hv⟩
+  have recover := Realizes.metric_readout H smooth (S := R.spin i) r idem rotation span y
+  refine ⟨recover,?_⟩
+  rw [funext (read y), dualMetric_apply, ← recover, spinGram, ← mulVec_mulVec,
+    LinearMap.toMatrix'_mulVec]
+
 end FormalizingStuff.CaldeiraLeggettGravity.ADMField
