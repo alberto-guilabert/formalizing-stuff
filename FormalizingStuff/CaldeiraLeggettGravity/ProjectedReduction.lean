@@ -70,15 +70,21 @@ theorem projected_lift (law : ∀ y z, (-1 : ℝ) * theta B (T y) (T z) = theta 
 
 /-- The pre-exchange chart has exactly the desired image and canonical
 one-form. The exchanged frame satisfies the joint CL conclusion. -/
-def Realized {C : Type} [Fintype C] [DecidableEq C] (H : State B → ℝ) (x : State B)
+def Realizes {C : Type} [Fintype C] [DecidableEq C] (H : State B → ℝ) (x : State B)
     (T : State B →ₗ[ℝ] State B) (proj : State B → State B)
-    (j : (C → ℝ) →ₗ[ℝ] Metric) : Prop :=
+    (j : (C → ℝ) →ₗ[ℝ] Metric)
+    {n : ℕ} (F : Frame (State B) C C (Fin n)) (X : Exchange (Fin n)) : Prop :=
   let D := (LinearMap.toMatrix' j)ᵀ * LinearMap.toMatrix' j
-  ∃ (n : ℕ) (F : Frame (State B) C C (Fin n)) (X : Exchange (Fin n)),
-    (∀ h, metric (F.metric h) = j h) ∧ F.momentum = (gravity B).comp j ∧
+  (∀ h, metric (F.metric h) = j h) ∧ F.momentum = (gravity B).comp j ∧
     (∀ y, (∃ h q π p, F.lift h q π p = y) ↔ lapseShift y = 0 ∧ proj y = y) ∧
     (∀ h q π p u v w z, theta B (F.lift h q π p) (F.lift u v w z) =
       π ⬝ᵥ D *ᵥ u + p ⬝ᵥ v) ∧ (F.exchange X).Connected H x T 1 D
+
+def Realized {C : Type} [Fintype C] [DecidableEq C] (H : State B → ℝ) (x : State B)
+    (T : State B →ₗ[ℝ] State B) (proj : State B → State B)
+    (j : (C → ℝ) →ₗ[ℝ] Metric) : Prop :=
+  ∃ (n : ℕ) (F : Frame (State B) C C (Fin n)) (X : Exchange (Fin n)),
+    Realizes H x T proj j F X
 
 attribute [local instance] MomentumFrames.finite MomentumFrames.dec
 

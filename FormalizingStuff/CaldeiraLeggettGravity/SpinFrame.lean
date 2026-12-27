@@ -284,7 +284,7 @@ theorem bath_modulo {M B : Type} [Fintype M] [Fintype B] (F : Frame E M M B)
 
 end CanonicalChart
 
-private theorem momentum_injective {M : Type} [Fintype M] [DecidableEq M]
+theorem momentum_injective {M : Type} [Fintype M] [DecidableEq M]
     (G : E →L[ℝ] E →L[ℝ] ℝ) (j : (M → ℝ) →ₗ[ℝ] E)
     (hk : IsUnit (Frame.block G j j).det) : Function.Injective j := by
   intro x y e
