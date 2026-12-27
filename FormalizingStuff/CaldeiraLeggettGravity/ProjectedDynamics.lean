@@ -166,9 +166,41 @@ theorem readout_metric (can : F.CanonicalPairing θ) (h q π p) (i : M) :
   unfold CanonicalPairing at can
   simp [readout, LinearMap.sub_apply, LinearMap.flip_apply, can]
 
-theorem readout_lift (can : F.Symplectic 1 θ) (h q π p) :
-    (F.readout θ).rebuild F (F.lift h q π p) = F.lift h q π p := by
-  have hh : (fun i => (F.readout θ).h i (F.lift h q π p)) = h := by
+variable {D : Matrix M M ℝ}
+
+/-- The two-form measures D h and Dᵀ π in a chart with pairing matrix D.
+Invert the two maps independently. The exchanged bath stays canonical. -/
+def pairedReadout (D : Matrix M M ℝ) (θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) : Readout E M B :=
+  { F.readout θ with
+    h := fun i => (LinearMap.proj i).comp
+      (D⁻¹.mulVecLin.comp (LinearMap.pi (F.readout θ).h))
+    π := fun i => (LinearMap.proj i).comp
+      (Dᵀ⁻¹.mulVecLin.comp (LinearMap.pi (F.readout θ).π)) }
+
+omit [Fintype B] in
+theorem pairedReadout_one (θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) :
+    F.pairedReadout 1 θ = F.readout θ := by
+  have e (u : M → E →ₗ[ℝ] ℝ) :
+      (fun i => (LinearMap.proj i).comp
+        ((1 : Matrix M M ℝ).mulVecLin.comp (LinearMap.pi u))) = u := by
+    funext i
+    ext x
+    simp
+  simp only [pairedReadout, transpose_one, inv_one, e]
+
+omit [Fintype B] in
+theorem pairedReadout_h (θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) (x : E) :
+    (fun i => (F.pairedReadout D θ).h i x) = D⁻¹ *ᵥ fun i => (F.readout θ).h i x := rfl
+
+omit [Fintype B] in
+theorem pairedReadout_rebuild (θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) (x : E) :
+    (F.pairedReadout D θ).rebuild F x =
+      F.lift (D⁻¹ *ᵥ fun i => (F.readout θ).h i x) (fun i => (F.readout θ).q i x)
+        (Dᵀ⁻¹ *ᵥ fun i => (F.readout θ).π i x) (fun i => (F.readout θ).p i x) := rfl
+
+theorem pairedReadout_lift (hd : IsUnit D.det) (can : F.Symplectic D θ) (h q π p) :
+    (F.pairedReadout D θ).rebuild F (F.lift h q π p) = F.lift h q π p := by
+  have hh : (fun i => (F.readout θ).h i (F.lift h q π p)) = D *ᵥ h := by
     funext i
     simpa [readout, LinearMap.sub_apply, LinearMap.flip_apply] using
       can h q π p 0 0 (Pi.single i 1) 0
@@ -176,27 +208,40 @@ theorem readout_lift (can : F.Symplectic 1 θ) (h q π p) :
     funext i
     simpa [readout, LinearMap.sub_apply, LinearMap.flip_apply] using
       can h q π p 0 0 0 (Pi.single i 1)
-  have hπ : (fun i => (F.readout θ).π i (F.lift h q π p)) = π := by
+  have hπ : (fun i => (F.readout θ).π i (F.lift h q π p)) = Dᵀ *ᵥ π := by
     funext i
     have eq := can (Pi.single i 1) 0 0 0 h q π p
-    rw [one_mulVec, one_mulVec] at eq
+    rw [← dotProduct_transpose_mulVec] at eq
     simpa [readout, LinearMap.sub_apply, LinearMap.flip_apply] using eq
   have hp : (fun i => (F.readout θ).p i (F.lift h q π p)) = p := by
     funext i
     simpa [readout, LinearMap.sub_apply, LinearMap.flip_apply] using
       can 0 (Pi.single i 1) 0 0 h q π p
-  unfold Readout.rebuild
-  rw [hh, hq, hπ, hp]
+  have ht : IsUnit Dᵀ.det := by rw [det_transpose]; exact hd
+  rw [pairedReadout_rebuild, hh, hq, hπ, hp, mulVec_mulVec, mulVec_mulVec,
+    nonsing_inv_mul _ hd, nonsing_inv_mul _ ht, one_mulVec, one_mulVec]
 
-omit [Fintype M] [Fintype B] in
-theorem readout_null {z : E} (hz : NullDirection H b θ z) (x : E) :
-    (F.readout θ).rebuild F (x + z) = (F.readout θ).rebuild F x := by
+theorem readout_lift (can : F.Symplectic 1 θ) (h q π p) :
+    (F.readout θ).rebuild F (F.lift h q π p) = F.lift h q π p := by
+  rw [← F.pairedReadout_one]
+  exact F.pairedReadout_lift (by simp) can h q π p
+
+omit [Fintype B] in
+theorem pairedReadout_null {z : E} (hz : NullDirection H b θ z) (x : E) :
+    (F.pairedReadout D θ).rebuild F (x + z) = (F.pairedReadout D θ).rebuild F x := by
   have left (u : E) : (θ - θ.flip) u z = 0 := by
     change θ u z - θ z u = 0
     exact sub_eq_zero.mpr (hz u).2
   have right (u : E) : (θ.flip - θ) u z = 0 := by
     change θ z u - θ u z = 0
     exact sub_eq_zero.mpr (hz u).2.symm
+  simp only [pairedReadout_rebuild, readout, map_add, left, right, add_zero]
+
+omit [Fintype M] [Fintype B] in
+theorem readout_null {z : E} (hz : NullDirection H b θ z) (x : E) :
+    (F.readout θ).rebuild F (x + z) = (F.readout θ).rebuild F x := by
+  have left (u : E) : (θ - θ.flip) u z = 0 := sub_eq_zero.mpr (hz u).2
+  have right (u : E) : (θ.flip - θ) u z = 0 := sub_eq_zero.mpr (hz u).2.symm
   simp only [Readout.rebuild, readout, map_add, left, right, add_zero]
 
 /-- Span of the character image modulo the common null directions. -/
@@ -231,35 +276,44 @@ theorem read_deriv (f : E →ₗ[ℝ] ℝ) {x : ℝ → E} {v : E} {r : ℝ}
 /-- Construct the trajectory in the final frame directly from the
 unprojected motion. The chart range is only needed for reconstruction,
 never to differentiate a choice of preimage. -/
-def projectSolution (F : Frame E M M B) (smooth : ContDiffAt ℝ 2 H b)
+def projectSolutionWith (F : Frame E M M B) (smooth : ContDiffAt ℝ 2 H b)
     (hc : Continuous H) (rot : S.RotationAction θ)
-    (can : F.Symplectic 1 θ) (cover : F.Covers S θ) : Solution F H b θ t where
+    (R : Frame.Readout E M B)
+    (reconstruct : ∀ h q π p z, NullDirection H b θ z →
+      R.rebuild F (F.lift h q π p + z) = F.lift h q π p)
+    (cover : F.Covers S θ) : Solution F H b θ t where
   T := a.domain
   segment := a.segment
   interior := a.interior
-  h r i := (F.readout θ).h i (S.proj (a.x r))
-  v r i := (F.readout θ).h i (S.proj (a.v r))
-  acc r i := (F.readout θ).h i (S.proj (a.acc r))
-  π r i := (F.readout θ).π i (S.proj (a.x r))
-  dπ r i := (F.readout θ).π i (S.proj (a.v r))
-  q r i := (F.readout θ).q i (S.proj (a.x r))
-  dq r i := (F.readout θ).q i (S.proj (a.v r))
-  p r i := (F.readout θ).p i (S.proj (a.x r))
-  dp r i := (F.readout θ).p i (S.proj (a.v r))
+  h r i := R.h i (S.proj (a.x r))
+  v r i := R.h i (S.proj (a.v r))
+  acc r i := R.h i (S.proj (a.acc r))
+  π r i := R.π i (S.proj (a.x r))
+  dπ r i := R.π i (S.proj (a.v r))
+  q r i := R.q i (S.proj (a.x r))
+  dq r i := R.q i (S.proj (a.v r))
+  p r i := R.p i (S.proj (a.x r))
+  dp r i := R.p i (S.proj (a.v r))
   law r hr := by
-    change Linearized H b θ ((F.readout θ).rebuild F (S.proj (a.x r)))
-      ((F.readout θ).rebuild F (S.proj (a.v r)))
+    change Linearized H b θ (R.rebuild F (S.proj (a.x r)))
+      (R.rebuild F (S.proj (a.v r)))
     obtain ⟨h,q,π,p,z,ex,hz⟩ := cover (a.x r)
     obtain ⟨u,y,w,l,d,ev,hd⟩ := cover (a.v r)
     have projected := S.project_law smooth hc rot (a.law r hr)
     rw [ex, ev] at projected
-    rw [ex, ev, F.readout_null hz, F.readout_null hd, F.readout_lift can, F.readout_lift can]
+    rw [ex, ev, reconstruct _ _ _ _ _ hz, reconstruct _ _ _ _ _ hd]
     exact projected.remove_null hz hd
-  dh r hr i := read_deriv S ((F.readout θ).h i) (a.dx r hr)
-  dv r hr i := read_deriv S ((F.readout θ).h i) (a.dv r hr)
-  dm r hr i := read_deriv S ((F.readout θ).π i) (a.dx r hr)
-  dx r hr i := read_deriv S ((F.readout θ).q i) (a.dx r hr)
-  dy r hr i := read_deriv S ((F.readout θ).p i) (a.dx r hr)
+  dh r hr i := read_deriv S (R.h i) (a.dx r hr)
+  dv r hr i := read_deriv S (R.h i) (a.dv r hr)
+  dm r hr i := read_deriv S (R.π i) (a.dx r hr)
+  dx r hr i := read_deriv S (R.q i) (a.dx r hr)
+  dy r hr i := read_deriv S (R.p i) (a.dx r hr)
+
+def projectSolution (F : Frame E M M B) (smooth : ContDiffAt ℝ 2 H b)
+    (hc : Continuous H) (rot : S.RotationAction θ)
+    (can : F.Symplectic 1 θ) (cover : F.Covers S θ) : Solution F H b θ t :=
+  a.projectSolutionWith S F smooth hc rot (F.readout θ)
+    (fun _ _ _ _ _ hz => by rw [F.readout_null hz, F.readout_lift can]) cover
 
 end AmbientMotion
 
@@ -270,10 +324,9 @@ variable [CompleteSpace E] [FiniteDimensional ℝ E] [MeasurableInv G] [IsInvInv
 
 /-- Equation (111) with the coordinates of the projected ambient motion.
 The oscillator basis is independent of the trajectory and observation time. -/
-def ProjectedLaw (F : Frame E M M B) (S : Spin μ H b) (θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) : Prop :=
+def ProjectedLawWith (F : Frame E M M B) (S : Spin μ H b) (θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ)
+    (D : Matrix M M ℝ) (R : Readout E M B) : Prop :=
   let s := F.even (hessian H b)
-  let D : Matrix M M ℝ := 1
-  let R := F.readout θ
   ∃ m : BathModes s.EQ (s.reduced D).EP, ∀ (t : ℝ) (a : AmbientMotion H b θ t) (j : M),
     let h := fun r i => R.h i (S.proj (a.x r))
     let v := fun r i => R.h i (S.proj (a.v r))
@@ -285,12 +338,29 @@ def ProjectedLaw (F : Frame E M M B) (S : Spin μ H b) (θ : E →ₗ[ℝ] E →
       initialForce (s.coupling D m) m.ω (h 0)
         (m.Wᵀ *ᵥ (q₀ - s.S D *ᵥ h 0)) (m.Uᵀ *ᵥ p₀) t j
 
+/-- The canonical dual chart is the unit-pairing case. -/
+def ProjectedLaw (F : Frame E M M B) (S : Spin μ H b) (θ : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) : Prop :=
+  F.ProjectedLawWith S θ 1 (F.readout θ)
+
+/-- Use the very same frame and pairing matrix as the sector reduction. -/
+theorem Connected.projected_paired {D : Matrix M M ℝ} (result : F.Connected H b T ε D)
+    (smooth : ContDiffAt ℝ 2 H b) (hc : Continuous H) (S : Spin μ H b)
+    (rot : S.RotationAction θ) (hd : IsUnit D.det)
+    (can : F.Symplectic D θ) (cover : F.Covers S θ) :
+    F.ProjectedLawWith S θ D (F.pairedReadout D θ) := by
+  obtain ⟨m,law⟩ := result.dynamics smooth can
+  refine ⟨m, fun t a j => law t (a.projectSolutionWith S F smooth hc rot
+    (F.pairedReadout D θ) ?_ cover) j⟩
+  intro h q π p z hz
+  rw [F.pairedReadout_null hz, F.pairedReadout_lift hd can]
+
 theorem Connected.projected (result : F.Connected H b T ε 1)
     (smooth : ContDiffAt ℝ 2 H b) (hc : Continuous H) (S : Spin μ H b)
     (rot : S.RotationAction θ) (can : F.Symplectic 1 θ) (cover : F.Covers S θ) :
     F.ProjectedLaw S θ := by
-  obtain ⟨m,law⟩ := result.dynamics smooth can
-  exact ⟨m, fun t a j => law t (a.projectSolution S F smooth hc rot can cover) j⟩
+  unfold ProjectedLaw
+  rw [← F.pairedReadout_one]
+  exact result.projected_paired smooth hc S rot (by simp) can cover
 
 end Frame
 end FormalizingStuff.CaldeiraLeggettGravity
