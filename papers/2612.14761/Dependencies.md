@@ -17,6 +17,13 @@ result includes existence of an endpoint chart and equation (111) in every
 such exchanged chart for every existing `AmbientMotion`. The full implication
 from the field hypotheses remains open.
 
+**Field-equation route.** [`ADMField.langevin_of_translation_covariance`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationLangevin.lean)
+starts from the pointwise equations at (13) and an explicit local action
+of translations preserving that solution's equations. It proves full
+homogeneous criticality and the four background constraint values as well
+as the split, the four first variations and both projected laws. The
+rotation, reversal, P8, P9 and ambient-motion conditions are unchanged.
+
 **What Lean now supplies**
 
 * [TensorSpin](../../FormalizingStuff/CaldeiraLeggettGravity/TensorSpin.lean)
@@ -93,6 +100,45 @@ without comparing the actions of nearby time-dependent histories.
   histories, zero pulled-back gravitational momentum and unchanged
   environmental canonical values. The metric alone cannot fix those data.
 
+**Deriving the weak generator at (13).** The following alternative to
+assuming `RigidGenerator` uses a family of translations supported in
+the interior of the time interval. It does not prescribe the gravitational
+momentum or bath during the moving part of a translation.
+
+1. [ADMFieldEquations](../../FormalizingStuff/CaldeiraLeggettGravity/ADMFieldEquations.lean)
+   defines the pointwise equations using the spatial Euler derivative of
+   the complete Hamiltonian density, including the multipliers. On constant
+   spatial slices all positive-order terms vanish. At the static solution,
+   testing all directions also gives $H_i(\Psi_0)=0$ for every $i$.
+2. [ADMTranslationOrbit](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationOrbit.lean)
+   uses composition with rigid translations to show the image is spatially
+   constant. Locality and rigid spatial pullback recover the original data
+   wherever the displacement is locally constant. The spacetime metric
+   pullback on the nonnegative lapse branch fixes the lapse and shift.
+3. [ADMCanonicalFlow](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCanonicalFlow.lean)
+   pairs the canonical data with the antisymmetric part of the kinetic
+   form. The paired state satisfies $m'=A(m)+z'(t)G_k(m)$ with continuous
+   fields, $A(m_0)=0$, and $G_k(m_0)$ the momentum row tested against
+   arbitrary directions.
+4. [LocalControl](../../FormalizingStuff/CaldeiraLeggettGravity/LocalControl.lean)
+   takes $z(t)=h\psi((t-c)/h)$, where the smooth bump is zero near zero
+   and one near one. At $c$ and $c+h$ the canonical state is $m_0$, even
+   though the displacements differ by $h$. If $R=\|G_k(m_0)\|>0$,
+   [ShortLoop](../../FormalizingStuff/CaldeiraLeggettGravity/ShortLoop.lean)
+   bounds the error relative to $m_0+h\psi(s)G_k(m_0)$ by $hRs/2$
+   for $0\le s\le1$ and small $h>0$. At $s=1$ the error is $hR$,
+   a contradiction. No regularity of the solutions as a function of $h$ is assumed.
+5. [ADMLocalTranslations](../../FormalizingStuff/CaldeiraLeggettGravity/ADMLocalTranslations.lean)
+   concludes the three momentum rows and the weak generator identity
+   on compact tests. [ADMTranslationLangevin](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationLangevin.lean)
+   applies `langevin_of_background` without comparing translated actions.
+
+The new route trades the prescribed canonical lift on three moving
+histories for solution covariance on **all smooth displacements in one
+coordinate direction at a time with support inside the interval**.
+The metric pullback alone gives no such covariance. This proves the
+generator identity at the background only.
+
 **Finite action comparison.** [ADMTranslationAction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationAction.lean)
 separates the two statements for the pulse $z(t)=((t-a)(b-t))^2$.
 
@@ -102,8 +148,9 @@ separates the two statements for the pulse $z(t)=((t-a)(b-t))^2$.
 * `translated_action_eq` additionally requires $H_k(\Psi_0)=0$ for the
   chosen momentum component and the rigid generator identity throughout
   a neighbourhood of constant configurations. The former is a background
-  constraint of (9), obtained for example from the full stationarity used
-  in `langevin_of_cell_tests`. The latter is **extra local information**.
+  constraint of (9), now supplied by `critical_of_field_equations` or by
+  full stationarity in `langevin_of_cell_tests`. The latter is **extra
+  local information**.
   `momentum_locally_constant` then fixes the momentum density along each
   canonical ray. Boundedness of $z'$ gives one amplitude neighbourhood
   for the whole time interval and every cell. The kinetic terms agree
@@ -117,19 +164,26 @@ justifying that neighbourhood identity and the lift of the time-dependent
 translation to the other canonical fields on the trial histories. Neither
 is needed for the rigid-generator route to `langevin_of_background`.
 
-**Checkpoint verification.** The full build passed 6,890 jobs. The audit
-checked 2,283 declarations in 91 gravity modules and matched all 49
-endpoint parameters and hypotheses. Kernel replay passed for
-`ADMDirichlet`, `ADMTranslationAction` and the root import.
+**Checkpoint verification.** The full build passed 6,904 jobs. The audit
+checked 2,378 declarations in 98 gravity modules and matched all 49
+endpoint parameters and hypotheses. It also checked the 47 shared
+parameters and the entire common conclusion of `langevin_of_background`
+and `langevin_of_translation_covariance`. Kernel replay passed for the
+seven new modules listed above and the root import.
 
 **Remaining inputs and next steps, in dependency order**
 
-1. For the background route, establish the weak rigid generator identity
-   in the physical canonical variables, or justify the stated lift and
-   covariance of the three translated solutions. The paper invokes the
-   generator identification. A derivation from P2 and P4 in the full
-   field theory is still open.
-2. Supply the homogeneous canonical equations of P6 at (13). For the
+1. For the new route, realize `TranslationLift` in the physical canonical
+   variables. Rigid spatial pullback, composition on (13) and locality
+   in time are explicit inputs. Establish `TranslationCovariance` from
+   P2 and P4 for the chosen ADM formulation, including preservation
+   of the bulk field equations, metric pullback and nonnegative lapse.
+   The paper cites the generator law directly. It remains an alternative
+   input when this local action has not been justified.
+2. Identify P6 at (13) with `FieldEquations` for the density of (9).
+   The restriction to homogeneous canonical equations is proved. Deriving
+   the pointwise equations from the physical variational principle,
+   including the treatment of the surface terms, remains open. For the
    original endpoint route, instantiate P6 on the canonical variations $r f(t)u$, where
    $f(t)=(t-a)(b-t)$, with zero variation of the multipliers. The
    translation test uses $z=f^2$ and canonical variation $r z'(t)u$.

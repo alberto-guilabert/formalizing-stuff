@@ -19,6 +19,8 @@ flowchart TD
     BT["Canonical bath complement and its time-reversal involution"]
     HI["Even metric lifts and dual canonical bath charts on both spin ranges"]
     HS["Fixed-endpoint stationarity and normalized translation test"]
+    HT["Pointwise field equations and local translation covariance at the background"]
+    HR["Homogeneous flow and weak generator on compact tests"]
     HM["Canonical background equation and lapse and shift cancellation"]
     HP["P6 momentum variation and P8 on unshifted bath rays"]
     HJ["Joint homogeneous canonical reduction at fixed lapse and shift"]
@@ -57,6 +59,9 @@ flowchart TD
     M0 --> HA
     H -.->|Justify P2 pullback and P6 pulse| HS
     HS -->|trial_derivative and dirichlet_constraints| HM
+    H -.->|Identify P6 and the action of translations under P2 and P4| HT
+    HT -->|rigid_generator_of_covariance| HR
+    HR -->|momentum_of_rigid_generator| HM
     C0 --> HM
     H -.->|Identify physical variations| HP
     H -.->|Instantiate rotations| HG

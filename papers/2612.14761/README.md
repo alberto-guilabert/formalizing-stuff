@@ -144,7 +144,10 @@ Vacuum matching is a [separate prescription (A1)](#additional-assumptions-for-sp
 
 ```mermaid
 flowchart TD
-    Pulse["Open · P6 stationarity and<br/>P2 translation test"]
+    Pulse["Open · P6 stationarity and<br/>P2 translated-action test"]
+    Orbit["Open · Pointwise field equations<br/>and local translation covariance"]
+    Orbit --> Gen["Homogeneous flow and<br/>rigid generator at the background"]
+    Gen --> Drop
     Sym["Open · Rotations, reversal<br/>and affine action symmetry"]
     Tests["Open · Identify P8 bath rays<br/>and P9 spin blocks"]
     Pulse --> Drop["Canonical stationarity and<br/>lapse and shift cancellation"]
@@ -163,8 +166,8 @@ flowchart TD
 
     classDef checked fill:#e9f7ee,stroke:#237844,color:#133d29,stroke-width:2px;
     classDef pending fill:#fff4d6,stroke:#946200,color:#573800,stroke-width:2px,stroke-dasharray:5 3;
-    class Pulse,Sym,Tests,Motion pending;
-    class Drop,Spins,Bulk,Charts,Sectors,Result,Link,Law checked;
+    class Pulse,Orbit,Sym,Tests,Motion pending;
+    class Gen,Drop,Spins,Bulk,Charts,Sectors,Result,Link,Law checked;
 ```
 
 **Open boundary issue.** The translation test fixes both temporal endpoints. The rotation and reversal argument uses affine histories with varying endpoint data. The [homogeneous checklist](Dependencies.md#resume-here--homogeneous-reduction) gives the exact tests. The earlier [joint reduction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean) keeps all six metric coordinates and the entire bath together.
@@ -172,6 +175,8 @@ flowchart TD
 ### From ambient motion to the homogeneous Langevin law
 
 [`ADMField.endpoint_langevin`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean) applies [`endpoint_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean) directly. Varying one multiplier in its bulk decomposition gives the corresponding constraint derivative in (42). The original momentum columns have zero multipliers, so these four equations also give the static momentum test. The proof uses the affine symmetries already available at the endpoint.
+
+[`ADMField.langevin_of_translation_covariance`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationLangevin.lean) reaches the same laws from the pointwise field equations at (13) and an explicit local action of translations. Composition with rigid translations preserves spatial homogeneity. A short displacement between two intervals of rigid motion detects the momentum row of (42), even when the canonical momenta and bath vary in between. The theorem also gives homogeneous criticality and the four background constraint values. The [ledger](Dependencies.md#resume-here--homogeneous-reduction) details the required covariance and locality laws.
 
 [`ADM.homogeneous_from_canonical`](../../FormalizingStuff/CaldeiraLeggettGravity/SpinFrame.lean) and the concrete application share `homogeneous_from_canonical_of_tests`. [ADMConstantChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstantChart.lean) identifies the unsplit variables and the canonical jets. [CanonicalShear](../../FormalizingStuff/CaldeiraLeggettGravity/CanonicalShear.lean) handles the change of bath complement, and [HomogeneousADM](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousADM.lean) removes pure multipliers from the variational law.
 
@@ -183,7 +188,7 @@ $$
 
 [ProjectedDynamics](../../FormalizingStuff/CaldeiraLeggettGravity/ProjectedDynamics.lean) inverts $D$ and $D^\mathsf{T}$ on the two-form tests. Equation (111) holds in the actual exchanged chart of **every** endpoint realization and in the dual chart. Each chart has a fixed oscillator basis for all motions and observation times. The theorem does not identify the bath bases across charts.
 
-[`ADMField.langevin_of_cell_tests`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCellTests.lean) derives the unit-cell tests from the volume-normalized hypotheses of [HomogeneousCells](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousCells.lean). Full Dirichlet stationarity here includes independent multiplier variations and gives the background constraint values as well. This version still requires the translated-action comparison, admissible symmetry tests with variable endpoint data, a compatible field representation and the P8 and P9 inputs. Neither version proves existence of ambient motions.
+[`ADMField.langevin_of_cell_tests`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCellTests.lean) derives the unit-cell tests from the volume-normalized hypotheses of [HomogeneousCells](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousCells.lean). Full Dirichlet stationarity here includes independent multiplier variations and gives the background constraint values as well. This version still requires the translated-action comparison, admissible symmetry tests with variable endpoint data, a compatible field representation and the P8 and P9 inputs. Existence of ambient motions remains open.
 
 ### Localized reduction
 
@@ -262,8 +267,9 @@ The following modules construct the physical field coordinates and identify whic
 | [ADMUnrestricted](../../FormalizingStuff/CaldeiraLeggettGravity/ADMUnrestricted.lean), [ADMDirichlet](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean) | Fixed-endpoint first variations, removal of multiplier terms and both reductions for the unrestricted quadratic integrand | Stationarity on a pulse and normalized translated-action test, plus symmetry, P8 and P9 inputs |
 | [ADMConstantChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstantChart.lean), [ADMGramChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMGramChart.lean) | Unsplit chart, Gram inverse, metric reconstruction and (111) for every realization | Linearized constraints, symmetry, stability and realized chart supplied by the endpoint application |
 | [ADMEndpointLangevin](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean), [ADMCellTests](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCellTests.lean) | Both projected equations and a sufficient set of normalized cell tests | Physical identification of the tests and existence of ambient solutions |
+| [ADMFieldEquations](../../FormalizingStuff/CaldeiraLeggettGravity/ADMFieldEquations.lean), [ADMTranslationOrbit](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationOrbit.lean), [ADMTranslationLangevin](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationLangevin.lean) | Restriction of the field equations, weak generator at (13), both projected laws and background constraints | Local translation action, metric and solution covariance, field equations at (13), affine symmetry tests, P8 and P9 |
 
-**Resume with the physical translation law.** For $f(t)=(t-a)(b-t)$, the displacement $f^2$ and its velocity vanish at both ends. The action test compares a canonical variation proportional to $(f^2)'$ with its spatial translation. Lean extracts the shift constraint using the positive integral of the squared velocity. The [dependency ledger](Dependencies.md) records the remaining pullback, boundary and admissibility questions.
+**Resume with the physical translation law.** The next step is to realize `TranslationLift` in the canonical variables and establish `TranslationCovariance` from P2 and P4. The [dependency ledger](Dependencies.md) distinguishes this route from the finite action comparison on perturbed histories.
 
 ### Detailed dependency table
 
@@ -306,7 +312,7 @@ $$
 \mathcal H\overset{?}{\implies} B_1\land B_2\land B_3,
 $$
 
-with the inherited constraints and analytic conditions needed for dynamics and continuum reconstruction. The next homogeneous step is to justify `translateHistory` for the canonical fields, the normalized action comparison and the admissible rotation and reversal tests. The fixed-endpoint argument for translations does not resolve the variable endpoint issue for those two symmetries. The localized milestone additionally requires the Schwartz-field Fourier and cell-limit interface and physical layout construction.
+with the inherited constraints and analytic conditions needed for dynamics and continuum reconstruction. The homogeneous proof still needs a physical justification of one translation route and admissible rotation and reversal tests. The fixed-endpoint argument for translations does not resolve the variable endpoint issue for those two symmetries. The localized milestone additionally requires the Schwartz-field Fourier and cell-limit interface and physical layout construction.
 
 ### Other checked conditional results
 
