@@ -54,3 +54,5 @@ public import FormalizingStuff.CaldeiraLeggettGravity.ADMEndpointLangevin
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMCellTests
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationGeometry
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslatedBackground
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMCharge
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMRigidGenerator
