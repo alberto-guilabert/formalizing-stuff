@@ -169,6 +169,51 @@ variable [MeasurableInv G] [IsInvInvariant μ]
 
 attribute [local instance] MomentumFrames.finite MomentumFrames.dec
 
+/-- The raw chart only needs the four linearized constraints, rest in
+the gravitational momentum directions, stability and affine symmetries.
+This also covers tests that hold the multipliers fixed. -/
+theorem homogeneous_langevin_of_tests
+    (R : MomentumFrames μ D.energy b A) (i : R.I)
+    (F : Frame E (R.C i) (R.C i) B)
+    (zero : ∀ x j, D.first b x j = 0)
+    (rest : ∀ u, fderiv ℝ D.energy b (A u) = 0)
+    (p8 : HomogeneousStability D.energy b A env) (p9 : R.P9)
+    (mom : F.momentum = R.J i) (bathEnv : ∀ q p, F.bath q p ∈ env ⊔ LinearMap.range A)
+    (inside : ∀ h q π p, (R.spin i).proj (F.lift h q π p) = F.lift h q π p)
+    (span : ∀ x, ∃ h q π p, D.jet ((R.spin i).proj x) = D.jet (F.lift h q π p))
+    (vertical : ∀ z, D.jet z = 0 → ∀ u, θ u z = θ z u)
+    (separate : ∀ x, D.jet x = 0 → (∀ j, D.multiplier j x = 0) → x = 0)
+    (slice : ∀ h q π p j, D.multiplier j (F.lift h q π p) = 0)
+    (pres : ∀ x, (∀ j, D.multiplier j x = 0) → ∀ j, D.multiplier j (T x) = 0)
+    (comm : ∀ g x, T ((R.spin i).ρ g x) = (R.spin i).ρ g (T x))
+    (metric : J →ₗ[ℝ] R.C i → ℝ)
+    (read : ∀ h q π p, metric (D.jet (F.lift h q π p)) = h)
+    (parity : ∀ x, metric (D.jet (T x)) = ε • metric (D.jet x))
+    (rotation : (R.spin i).RotationAction θ)
+    (times : t₀ < t₁) (symm : AffineSymmetry D.energy θ T (-1) t₀ t₁)
+    (bg : T b = b) (sq : ∀ x, T (T x) = x) (sign : ε = 1 ∨ ε = -1)
+    (can : F.CanonicalPairing θ) :
+    ∃ (L : Matrix B (R.C i) ℝ) (X : Exchange B),
+      ((F.shear L).exchange X).Connected D.energy b T ε 1 ∧
+      ((F.shear L).exchange X).Symplectic 1 θ ∧
+      (∀ x j, (((F.shear L).exchange X).readout θ).h j ((R.spin i).proj x) =
+        metric (D.jet ((R.spin i).proj x)) j) ∧
+      ((F.shear L).exchange X).ProjectedLaw (R.spin i) θ := by
+  have cover := D.cover_of_jets F (R.spin i) zero vertical span
+  have act := D.metric_action_of_spin F (R.spin i) inside span separate slice pres comm
+    metric read parity
+  have withinSpin (q p π) : (R.spin i).proj (F.bath q p + F.momentum π) =
+      F.bath q p + F.momentum π := by
+    have e : F.bath q p + F.momentum π = F.lift 0 q π p := by
+      rw [Frame.bath, Frame.lift, map_zero, zero_add, add_right_comm]
+    rw [e, inside]
+  obtain ⟨L,X,result,form⟩ := Frame.reduction_of_metric_action R i F
+    D.smooth.contDiffAt D.smooth.continuous rest p8 p9
+    mom bathEnv withinSpin times symm bg sq sign can act
+  exact ⟨L,X,result,form,D.projected_metric F (R.spin i) span vertical can metric read L X,
+    result.projected D.smooth.contDiffAt D.smooth.continuous
+      (R.spin i) rotation form (F.covers_exchange_shear cover L X)⟩
+
 /-- Homogeneous ADM implication for one spin in a raw dual frame.
 Neither an invariant bath nor a projected equation of motion is supplied.
 The conclusion applies to every existing twice differentiable ambient
@@ -208,25 +253,14 @@ theorem homogeneous_langevin {Ω : Type} [MeasurableSpace Ω] (C : CellFamily Ω
       (∀ x j, (((F.shear L).exchange X).readout θ).h j ((R.spin i).proj x) =
         metric (D.jet ((R.spin i).proj x)) j) ∧
       ((F.shear L).exchange X).ProjectedLaw (R.spin i) θ := by
-  have diff : Differentiable ℝ D.energy := D.smooth.differentiable (by norm_num)
   have static := C.stationary_of_action D.smooth times rest
+  have zero := D.homogeneous_first flat static multipliers τ homogeneous generates
   have rotation : (R.spin i).RotationAction θ :=
     ⟨t₀,t₁,times,fun g => C.affine (Or.inl rfl) (rot g)⟩
-  have zero := D.homogeneous_first flat static multipliers τ homogeneous generates
-  have cover := D.cover_of_jets F (R.spin i) zero vertical span
-  have act := D.metric_action_of_spin F (R.spin i) inside span separate slice pres comm
-    metric read parity
-  have withinSpin (q p π) : (R.spin i).proj (F.bath q p + F.momentum π) =
-      F.bath q p + F.momentum π := by
-    have e : F.bath q p + F.momentum π = F.lift 0 q π p := by
-      rw [Frame.bath, Frame.lift, map_zero, zero_add, add_right_comm]
-    rw [e, inside]
-  obtain ⟨L,X,result,form⟩ := Frame.reduction_of_metric_action R i F
-    D.smooth.contDiffAt D.smooth.continuous (fun u => static (A u)) (C.stability diff p8) p9
-    mom bathEnv withinSpin times (C.affine (Or.inr rfl) symm) bg sq sign can act
-  exact ⟨zero,L,X,result,form,D.projected_metric F (R.spin i) span vertical can metric read L X,
-    result.projected D.smooth.contDiffAt D.smooth.continuous
-      (R.spin i) rotation form (F.covers_exchange_shear cover L X)⟩
+  have stable := C.stability (D.smooth.differentiable (by norm_num)) p8
+  exact ⟨zero, D.homogeneous_langevin_of_tests R i F zero (fun u => static (A u))
+    stable p9 mom bathEnv inside span vertical separate slice pres comm metric read parity
+    rotation times (C.affine (Or.inr rfl) symm) bg sq sign can⟩
 
 end ADM
 end FormalizingStuff.CaldeiraLeggettGravity

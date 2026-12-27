@@ -300,6 +300,57 @@ variable [CompleteSpace E] [FiniteDimensional ℝ E] [DecidableEq U]
 
 attribute [local instance] MomentumFrames.finite MomentumFrames.dec
 
+/-- Canonical construction from the linearized constraints and the
+affine action tests. The original momentum columns have zero multipliers,
+so the constraint derivatives already give their static equation. -/
+theorem homogeneous_from_canonical_of_tests (c : D.CanonicalChart θ W)
+    (R : MomentumFrames μ D.energy b W.momentum) (i : R.I)
+    (zero : ∀ x j, D.first b x j = 0)
+    (p8 : HomogeneousStability D.energy b W.momentum (LinearMap.range (W.position.coprod W.impulse)))
+    (p9 : R.P9)
+    (idem : ∀ x, (R.spin i).proj ((R.spin i).proj x) = (R.spin i).proj x)
+    (slice : ∀ g x, (∀ j, D.multiplier j x = 0) → ∀ j, D.multiplier j ((R.spin i).ρ g x) = 0)
+    (pres : ∀ x, (∀ j, D.multiplier j x = 0) → ∀ j, D.multiplier j (T x) = 0)
+    (comm : ∀ g x, T ((R.spin i).ρ g x) = (R.spin i).ρ g (T x))
+    (metric : J →ₗ[ℝ] R.C i → ℝ)
+    (dual : ∀ v x, θ (R.J i v) x = v ⬝ᵥ metric (D.jet x))
+    (parity : ∀ x, metric (D.jet (T x)) = ε • metric (D.jet x))
+    (rotation : (R.spin i).RotationAction θ)
+    (times : t₀ < t₁) (symm : AffineSymmetry D.energy θ T (-1) t₀ t₁)
+    (bg : T b = b) (sq : ∀ x, T (T x) = x) (sign : ε = 1 ∨ ε = -1) :
+    ∃ (n : ℕ) (Y : Frame E (R.C i) (R.C i) (Fin n)),
+      Y.momentum = R.J i ∧ Y.Connected D.energy b T ε 1 ∧ Y.Symplectic 1 θ ∧
+      (∀ x j, (Y.readout θ).h j ((R.spin i).proj x) =
+        metric (D.jet ((R.spin i).proj x)) j) ∧ Y.ProjectedLaw (R.spin i) θ := by
+  have rest (u) : fderiv ℝ D.energy b (W.momentum u) = 0 := by
+    have e (j) : D.multiplier j (W.momentum u) = 0 := by
+      simpa [Frame.lift] using c.slice 0 0 u 0 j
+    rw [D.first_energy]
+    simp [e, zero]
+  let P := (R.spin i).linearProjection
+  have adj : ∀ x y, θ (P x) y = θ x (P y) :=
+    (R.spin i).potential_adjoint D.smooth.continuous rotation
+  have ps (x : E) (h : ∀ j, D.multiplier j x = 0) (k) : D.multiplier k (P x) = 0 := by
+    change D.multiplier k ((R.spin i).proj x) = 0
+    unfold Spin.proj project
+    rw [← (D.multiplier k).integral_comp_comm ((R.spin i).integrable x)]
+    simp only [map_smul, slice _ x h k, smul_zero, integral_zero]
+  have inj := momentum_injective (hessian D.energy b) (R.J i) (p9 i)
+  obtain ⟨n,F,mom,can,inside,onSlice,span⟩ := c.spin_frame (P := P)
+    idem ps adj (R.J i) inj (R.inside i) (R.includeπ i)
+  have bath := c.bath_modulo F can adj inside onSlice (by rw [mom]; exact R.span i)
+  have vert (z : E) (hz : D.jet z = 0) (u) : θ u z = θ z u :=
+    (c.vertical z hz u).2.trans (c.vertical z hz u).1.symm
+  have read (h q π p) : metric (D.jet (F.lift h q π p)) = h := by
+    apply dotProduct_eq
+    intro v
+    rw [dotProduct_comm _ v, dotProduct_comm h v, ← dual, ← mom]
+    simpa [Frame.lift] using can 0 0 v 0 h q π p
+  obtain ⟨L,X,reduction,form,measures,law⟩ := D.homogeneous_langevin_of_tests
+    R i F zero rest p8 p9 mom bath inside span vert
+    c.separate onSlice pres comm metric read parity rotation times symm bg sq sign can
+  exact ⟨n,(F.shear L).exchange X,mom,reduction,form,measures,law⟩
+
 /-- Starting with the original canonical fields, construct the spin
 chart, then carry out the shear and parity exchange. P8 is tested only
 on the original environment. The output uses a single set of canonical
@@ -332,31 +383,13 @@ theorem homogeneous_from_canonical (c : D.CanonicalChart θ W) (C : CellFamily �
       Y.momentum = R.J i ∧ Y.Connected D.energy b T ε 1 ∧ Y.Symplectic 1 θ ∧
       (∀ x j, (Y.readout θ).h j ((R.spin i).proj x) =
         metric (D.jet ((R.spin i).proj x)) j) ∧ Y.ProjectedLaw (R.spin i) θ := by
-  let P := (R.spin i).linearProjection
+  have static := C.stationary_of_action D.smooth times rest
+  have zero := D.homogeneous_first flat static multipliers τ homogeneous generates
   have rotation : (R.spin i).RotationAction θ :=
     ⟨t₀,t₁,times,fun g => C.affine (Or.inl rfl) (rot g)⟩
-  have adj : ∀ x y, θ (P x) y = θ x (P y) :=
-    (R.spin i).potential_adjoint D.smooth.continuous rotation
-  have ps (x : E) (h : ∀ j, D.multiplier j x = 0) (k) : D.multiplier k (P x) = 0 := by
-    change D.multiplier k ((R.spin i).proj x) = 0
-    unfold Spin.proj project
-    rw [← (D.multiplier k).integral_comp_comm ((R.spin i).integrable x)]
-    simp only [map_smul, slice _ x h k, smul_zero, integral_zero]
-  have inj := momentum_injective (hessian D.energy b) (R.J i) (p9 i)
-  obtain ⟨n,F,mom,can,inside,onSlice,span⟩ := c.spin_frame (P := P)
-    idem ps adj (R.J i) inj (R.inside i) (R.includeπ i)
-  have bath := c.bath_modulo F can adj inside onSlice (by rw [mom]; exact R.span i)
-  have vert (z : E) (hz : D.jet z = 0) (u) : θ u z = θ z u :=
-    (c.vertical z hz u).2.trans (c.vertical z hz u).1.symm
-  have read (h q π p) : metric (D.jet (F.lift h q π p)) = h := by
-    apply dotProduct_eq
-    intro v
-    rw [dotProduct_comm _ v, dotProduct_comm h v, ← dual, ← mom]
-    simpa [Frame.lift] using can 0 0 v 0 h q π p
-  obtain ⟨zero,L,X,reduction,form,measures,law⟩ := D.homogeneous_langevin C R i F
-    flat rest multipliers τ homogeneous generates p8 p9 mom bath inside span vert
-    c.separate onSlice pres comm metric read parity rot times symm bg sq sign can
-  exact ⟨zero,n,(F.shear L).exchange X,mom,reduction,form,measures,law⟩
+  have stable := C.stability (D.smooth.differentiable (by norm_num)) p8
+  exact ⟨zero, homogeneous_from_canonical_of_tests c R i zero stable p9 idem slice
+    pres comm metric dual parity rotation times (C.affine (Or.inr rfl) symm) bg sq sign⟩
 
 end ADM
 end FormalizingStuff.CaldeiraLeggettGravity
