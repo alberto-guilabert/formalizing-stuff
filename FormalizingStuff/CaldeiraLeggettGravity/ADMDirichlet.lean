@@ -51,7 +51,7 @@ omit [Fintype B] in
 theorem trial_fixed {f w : ℝ → ℝ} {t : ℝ} (hf : f t = 0) (hw : w t = 0) (r : ℝ) :
     trial x u i f w r t = withL unitL x := by simp [trial, hf, hw]
 
-private theorem trial_theta {f w : ℝ → ℝ} (hf : Differentiable ℝ f)
+theorem trial_theta {f w : ℝ → ℝ} (hf : Differentiable ℝ f)
     (hw : Differentiable ℝ w) (r t : ℝ) :
     theta B (trial x u i f w r t) (deriv (trial x u i f w r) t) =
       (r * deriv f t) * (theta B x u + r * f t * theta B u u) := by

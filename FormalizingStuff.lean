@@ -56,3 +56,4 @@ public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationGeometry
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslatedBackground
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMCharge
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMRigidGenerator
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationAction

@@ -69,18 +69,68 @@ from the field hypotheses remains open.
   and transfers P8 from energies integrated over the cells. This stronger
   stationarity hypothesis also supplies the background constraint values.
 
+**Translation checkpoint for (42)**
+
+[`langevin_of_background`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean)
+uses the canonical equations at (13) and either of two physical inputs.
+Both routes give the same scalar and tensor laws as `endpoint_langevin`
+without comparing the actions of nearby time-dependent histories.
+
+* [ADMRigidGenerator](../../FormalizingStuff/CaldeiraLeggettGravity/ADMRigidGenerator.lean)
+  formulates the generator claim cited in §IV.B, reference [48], at
+  the background on compactly supported canonical tests.
+  [ADMCharge](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCharge.lean)
+  subtracts the background density inside the spatial integral, proves
+  integrability and differentiates it on Schwartz variations. A normalized
+  bump realizes any prescribed canonical integral. The resulting
+  zero-order momentum row follows from the generator identity.
+* [ADMTranslationGeometry](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationGeometry.lean)
+  differentiates $(t,y)\mapsto(t,y+z(t)e_k)$ and pulls back the ADM metric.
+  With nonnegative lapse and invertible spatial metric the shift increment
+  is uniquely $+z'(t)e_k$. [ADMTranslatedBackground](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslatedBackground.lean)
+  compares the canonical equations for the original solution and three
+  translated backgrounds. This route assumes solution covariance on those
+  histories, zero pulled-back gravitational momentum and unchanged
+  environmental canonical values. The metric alone cannot fix those data.
+
+**Finite action comparison.** [ADMTranslationAction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMTranslationAction.lean)
+separates the two statements for the pulse $z(t)=((t-a)(b-t))^2$.
+
+* `translated_first_variation` uses `RigidGenerator H x` only at the base
+  point. The translated and original actions have equal derivatives at
+  amplitude zero in every cell.
+* `translated_action_eq` additionally requires $H_k(\Psi_0)=0$ for the
+  chosen momentum component and the rigid generator identity throughout
+  a neighbourhood of constant configurations. The former is a background
+  constraint of (9), obtained for example from the full stationarity used
+  in `langevin_of_cell_tests`. The latter is **extra local information**.
+  `momentum_locally_constant` then fixes the momentum density along each
+  canonical ray. Boundedness of $z'$ gives one amplitude neighbourhood
+  for the whole time interval and every cell. The kinetic terms agree
+  by `trial_theta`, and the shift contribution vanishes. Thus the finite
+  actions agree exactly for the specified `translateHistory` and the
+  volume-normalized difference in `pull` is identically zero there.
+
+The finite result does not infer a neighbourhood identity from the
+generator at a single point. Applying it to a physical theory requires
+justifying that neighbourhood identity and the lift of the time-dependent
+translation to the other canonical fields on the trial histories. Neither
+is needed for the rigid-generator route to `langevin_of_background`.
+
+**Checkpoint verification.** The full build passed 6,890 jobs. The audit
+checked 2,283 declarations in 91 gravity modules and matched all 49
+endpoint parameters and hypotheses. Kernel replay passed for
+`ADMDirichlet`, `ADMTranslationAction` and the root import.
+
 **Remaining inputs and next steps, in dependency order**
 
-1. Establish the canonical pullback in `translateHistory` from P2 and P4.
-   For an axis $i$, the test translates space by $z(t)e_i$ and adds
-   $z'(t)e_i$ to the shift. All other canonical components are evaluated
-   at the translated point. Prove this law in the paper's canonical
-   variables and control the regulator and boundary terms. The required
-   test is that the difference of the two actions divided by $V$ tends
-   to zero for each nearby pulse variation. For these homogeneous
-   histories `equal_on_cell` converts that limit to exact equality.
-   This is the remaining P2 input, not a consequence of rotation symmetry.
-2. Instantiate P6 on the canonical variations $r f(t)u$, where
+1. For the background route, establish the weak rigid generator identity
+   in the physical canonical variables, or justify the stated lift and
+   covariance of the three translated solutions. The paper invokes the
+   generator identification. A derivation from P2 and P4 in the full
+   field theory is still open.
+2. Supply the homogeneous canonical equations of P6 at (13). For the
+   original endpoint route, instantiate P6 on the canonical variations $r f(t)u$, where
    $f(t)=(t-a)(b-t)$, with zero variation of the multipliers. The
    translation test uses $z=f^2$ and canonical variation $r z'(t)u$.
    Both the displacement and its velocity vanish at the endpoints.
