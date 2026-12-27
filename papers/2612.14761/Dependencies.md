@@ -9,14 +9,13 @@ postulate is installed as a Lean axiom.
 
 ## Resume here — homogeneous reduction
 
-**Verified endpoint.** [`ADMField.endpoint_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean)
-starts from `density H smooth` at `background q p`. Its conclusion combines
-`BulkDecomposition` for unrestricted variations and `Realized` for each of
-the scalar and spin-two projections. Each chart covers exactly its projector
-range at zero multiplier variation, with the original metric and gravitational
-momentum insertions. The canonical one-form uses the Gram matrix of those
-insertions. After the parity exchange each chart satisfies `Frame.Connected`.
-These are conditional reductions. The full implication from (9) remains open.
+**Verified endpoint.** [`ADMField.endpoint_langevin`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean)
+starts from exactly the hypotheses of [`ADMField.endpoint_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean).
+It retains the bulk split, derives all four linearized constraints and gives
+`SpinLangevin` for the scalar and tensor projectors. For each projector the
+result includes existence of an endpoint chart and equation (111) in every
+such exchanged chart for every existing `AmbientMotion`. The full implication
+from the field hypotheses remains open.
 
 **What Lean now supplies**
 
@@ -50,6 +49,25 @@ These are conditional reductions. The full implication from (9) remains open.
   identity at the homogeneous background using the two action tests below.
   It proves the split pointwise in variations and velocities, including
   the derivative identities for differentiable histories.
+* [ADMConstantChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstantChart.lean)
+  restricts the jets to constant fields. The canonical construction in
+  [SpinFrame](../../FormalizingStuff/CaldeiraLeggettGravity/SpinFrame.lean)
+  now also accepts the four constraint derivatives, affine symmetries and
+  homogeneous stability. Its momentum rest equation follows because the
+  momentum insertions have zero lapse and shift.
+* [ADMGramChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMGramChart.lean)
+  uses kinetic invertibility to prove the Gram matrix $D=j^\mathsf{T}j$
+  invertible. Its metric readout satisfies $j h=\mathrm{metric}(Py)$ and
+  $D h=h_{\mathrm{dual}}$. [ProjectedDynamics](../../FormalizingStuff/CaldeiraLeggettGravity/ProjectedDynamics.lean)
+  proves the projected equation with this pairing and the realization's
+  own exchanged frame. The proof covers projected canonical jets and
+  removes the remaining pure multipliers as null directions.
+* [ADMCellTests](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCellTests.lean)
+  gives a sufficient alternative via `langevin_of_cell_tests`. It identifies
+  the two regulated actions, restricts the normalized symmetry tests to
+  affine paths, obtains the pulse test from full Dirichlet stationarity
+  and transfers P8 from energies integrated over the cells. This stronger
+  stationarity hypothesis also supplies the background constraint values.
 
 **Remaining inputs and next steps, in dependency order**
 
@@ -80,18 +98,21 @@ These are conditional reductions. The full implication from (9) remains open.
    (35) on a unit cell for affine paths over a positive time interval
    **with varying endpoint data**. Equality modulo endpoint terms on
    one Dirichlet class alone does not justify the signed one-form law.
+   Alternatively, prove the normalized smooth-history tests on the
+   physical cells. A surface representation of the defect with bounded
+   density and the M8 area bound suffices by `CellFamily.invariant_of_flux`.
 4. Identify (24)–(26) and the corrected coefficients after (87) with
    P8 on nonzero unshifted bath rays and local $C^1$ fixed-velocity
    branches through zero, and P9 on `spinBlock D x spinZero` and
    `spinBlock D x spinTwo`. Branch existence follows from the full
    momentum inverse function theorem. The physical admissibility and
    normalization of the tests remain to be shown.
-5. Pass from the homogeneous quadratic integrand to admissible projected
-   solutions, including the inherited constraints and the canonical
-   two-form after the parity exchange. Apply `Frame.Connected.dynamics`.
-   The general field expansion and localized analytic interface below
-   remain separate obligations. No counterexample to the original
-   implication is claimed.
+5. Construct admissible twice differentiable homogeneous ambient motions
+   from the field evolution and justify their linearized variational law.
+   The inherited constraints, the canonical two-form after exchange and
+   the passage to projected solutions are now proved for such motions.
+   The general field expansion and localized analytic interface remain
+   separate obligations.
 
 ## Physical and mathematical inputs
 
@@ -286,9 +307,9 @@ proves that `waveMap` sends frequency $ξ$ to $2πξ$ with Jacobian $(2π)^{-3}$
   tests. The full amount of regularity in `Analysis` has not been deduced
   from M1–M9.
 * `Solution.law` tests the ambient linearized equation against all
-  variations. For a projected trajectory one must use decoupling and
-  the inherited constraints to justify that equation. The result does
-  not infer existence of a solution by treating it as part of P1–P9.
+  variations. The homogeneous case follows from `AmbientMotion` by
+  `projectSolutionWith` and the proved chart coverage. The localized
+  projection and existence of ambient solutions remain open.
 
 ## Missing links specific to this paper
 

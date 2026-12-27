@@ -92,6 +92,13 @@ flowchart TD
     HC --> HR["Both homogeneous CL charts with unrestricted bulk decomposition"]
     HM -->|P6 from canonical stationarity| HR
     HU -->|endpoint_reduction| HR
+    HR -->|BulkDecomposition.first| HZ["Four linearized constraint derivatives vanish"]
+    HR -->|Realizes.gram and metric_readout| HY["Gram and dual metric readouts"]
+    HZ --> HL["Both homogeneous projected equations (111)"]
+    HY -->|endpoint_langevin| HL
+    H -.->|Construct the linearized motion| AM["Homogeneous ambient motion"]
+    AM -->|Projection modulo null directions| HL
+    HL --> L
     SC --> LC
     RI -->|ADMField.localized| LC
     LI -->|Fixed-velocity positivity| LC
@@ -100,7 +107,7 @@ flowchart TD
     LC --> B
     B -->|P9| C
     C -->|With B4| L
-    H -.->|Derive projected solutions and constraints| D
+    H -.->|Derive localized solutions and constraints| D
     D -->|Frame.Connected.dynamics with CL reduction| L
     C -.->|A1 and static covariance| M
     L -.->|Smeared equation and integrability| F
@@ -110,8 +117,8 @@ flowchart TD
 
     classDef checked stroke:#2da44e,stroke-width:2px;
     classDef pending stroke:#bf8700,stroke-width:2px,stroke-dasharray:5 3;
-    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L,J,C0,M0,RI,BT,HM,HJ,HA,HI,HU,HR checked;
-    class H,SY,P9T,HS,HP,HG,LI,PI,D,M,F,Q,T,V pending;
+    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L,J,C0,M0,RI,BT,HM,HJ,HA,HI,HU,HR,HZ,HY,HL checked;
+    class H,SY,P9T,HS,HP,HG,LI,PI,D,AM,M,F,Q,T,V pending;
 ```
 
 **Legend.** Green marks conditional results in the audited snapshot. Amber marks unresolved inputs or downstream links. Solid arrows show verified implications with the indicated inputs. Dashed arrows mark open derivations or additional premises. Read incoming prerequisites together. The spin-2 test enters the longitudinal proof through the common zero mode. The full determinant additionally uses the trace test. The retained kinetic matrix is tested after stationary elimination. Measurable selection of frames remains open.

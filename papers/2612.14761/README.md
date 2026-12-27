@@ -5,7 +5,7 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 **Want to contribute? Copy and paste into Codex:**
 > Continue the formalization at https://github.com/alberto-guilabert/formalizing-stuff (branch `formalize/2612.14761v2`). Follow the README and submit a PR.
 
-**Partial formalization.** [`ADMField.endpoint_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean) proves a conditional homogeneous reduction for each of spin 0 and spin 2. It eliminates lapse and shift variations, separates the residual fields and constructs both canonical charts. Deriving its regulated tests from P1–P9 and M1–M9 remains open. The localized result still requires the analytic and layout tests. See [the resumption checklist](Dependencies.md#resume-here--homogeneous-reduction).
+**Partial formalization.** [`ADMField.endpoint_langevin`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean) proves (111) for the scalar and tensor projections of every existing homogeneous ambient motion under the regulated hypotheses of `endpoint_reduction`. It applies to every realization of the two concrete charts. Deriving the tests from P1–P9 and M1–M9, constructing the motions and proving the localized analytic and layout conditions remain open. See the [resumption checklist](Dependencies.md#resume-here--homogeneous-reduction).
 
 [Proof dependency map](#proof-dependency-map) · [Open obligations](Dependencies.md) · [Verification](#4-verification)
 
@@ -21,9 +21,9 @@ Pelayo V. Calzada and Pedro Bargueño, [arXiv:2612.14761v2](https://arxiv.org/ab
 | Overall formalization roadmap (weighted milestone score) | `████████████░░░░░░░░` 60% |
 | End-to-end implications from the original hypotheses (Section 1) | `░░░░░░░░░░░░░░░░░░░░` 0/5 closed |
 
-**12,133 lines of Lean 4 · 82 gravity source modules** at proof commit `a0854f8`. This count includes comments and blank lines and excludes the root import.
+**12,850 lines of Lean 4 · 86 gravity source modules** at proof commit `1a85037`. This count includes comments and blank lines and excludes the root import.
 
-**Local verification** passed for all 6,868 build jobs. The transitive axiom audit covered 2,132 declarations in all 82 gravity modules. [Verification details](#4-verification).
+**Local verification** passed for all 6,876 build jobs. The transitive axiom audit covered 2,215 declarations in all 86 gravity modules. [Verification details](#4-verification).
 
 <details>
 <summary>How the progress estimate is calculated</summary>
@@ -157,25 +157,33 @@ flowchart TD
     Tests --> Sectors
     Bulk --> Result["Both spin reductions for<br/>unrestricted variations"]
     Sectors --> Result
+    Result --> Link["Dual and Gram coordinates<br/>recover the projected metric"]
+    Motion["Open · Construct an ambient<br/>linearized solution"] --> Law
+    Link --> Law["Equation (111) in both spins<br/>for every such solution"]
 
     classDef checked fill:#e9f7ee,stroke:#237844,color:#133d29,stroke-width:2px;
     classDef pending fill:#fff4d6,stroke:#946200,color:#573800,stroke-width:2px,stroke-dasharray:5 3;
-    class Pulse,Sym,Tests pending;
-    class Drop,Spins,Bulk,Charts,Sectors,Result checked;
+    class Pulse,Sym,Tests,Motion pending;
+    class Drop,Spins,Bulk,Charts,Sectors,Result,Link,Law checked;
 ```
 
 **Open boundary issue.** The translation test fixes both temporal endpoints. The rotation and reversal argument uses affine histories with varying endpoint data. The [homogeneous checklist](Dependencies.md#resume-here--homogeneous-reduction) gives the exact tests. The earlier [joint reduction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMReduction.lean) keeps all six metric coordinates and the entire bath together.
 
 ### From ambient motion to the homogeneous Langevin law
 
-[`ADM.homogeneous_from_canonical`](../../FormalizingStuff/CaldeiraLeggettGravity/SpinFrame.lean) gives a second conditional route for a finite homogeneous spin with dual metric and momentum bases. Starting from the unsplit canonical chart and a covering family of gravitational momentum frames, it extends the momentum basis in the character image and constructs dual configurations. The hypotheses include idempotence, preservation of the zero-multiplier slice, the physical metric pairing, the translation generator, action symmetry and the P8 and P9 tests.
+[`ADMField.endpoint_langevin`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean) applies [`endpoint_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean) directly. Varying one multiplier in its bulk decomposition gives the corresponding constraint derivative in (42). The original momentum columns have zero multipliers, so these four equations also give the static momentum test. The proof uses the affine symmetries already available at the endpoint.
 
-* [HomogeneousCells](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousCells.lean) recovers the static equation from fixed-endpoint variations and treats time reversal on the full interval.
-* [CanonicalShear](../../FormalizingStuff/CaldeiraLeggettGravity/CanonicalShear.lean) averages the metric insertion under reversal and preserves the physical fixed-velocity path when a bath vector acquires gravitational momentum.
-* [HomogeneousADM](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousADM.lean) derives (42) and removes pure multipliers from the projected variational equation.
-* [ProjectedDynamics](../../FormalizingStuff/CaldeiraLeggettGravity/ProjectedDynamics.lean) recovers the metric from the two-form and proves (111) for every existing twice differentiable ambient solution with a common oscillator basis.
+[`ADM.homogeneous_from_canonical`](../../FormalizingStuff/CaldeiraLeggettGravity/SpinFrame.lean) and the concrete application share `homogeneous_from_canonical_of_tests`. [ADMConstantChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstantChart.lean) identifies the unsplit variables and the canonical jets. [CanonicalShear](../../FormalizingStuff/CaldeiraLeggettGravity/CanonicalShear.lean) handles the change of bath complement, and [HomogeneousADM](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousADM.lean) removes pure multipliers from the variational law.
 
-Identifying these inputs with the concrete Gram-matrix charts of `ADMField.endpoint_reduction` and establishing existence of the motions remain open.
+For either spin let $j$ be the Cartesian matrix of its metric columns and $D=j^\mathsf{T}j$. [ADMGramChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMGramChart.lean) proves $D$ invertible from the kinetic block. On every projected state $Py$ the two metric readouts satisfy
+
+$$
+h_{\mathrm{dual}} = D h_{\mathrm{chart}},\qquad j h_{\mathrm{chart}} = \mathrm{metric}(Py).
+$$
+
+[ProjectedDynamics](../../FormalizingStuff/CaldeiraLeggettGravity/ProjectedDynamics.lean) inverts $D$ and $D^\mathsf{T}$ on the two-form tests. Equation (111) holds in the actual exchanged chart of **every** endpoint realization and in the dual chart. Each chart has a fixed oscillator basis for all motions and observation times. The theorem does not identify the bath bases across charts.
+
+[`ADMField.langevin_of_cell_tests`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCellTests.lean) derives the unit-cell tests from the volume-normalized hypotheses of [HomogeneousCells](../../FormalizingStuff/CaldeiraLeggettGravity/HomogeneousCells.lean). Full Dirichlet stationarity here includes independent multiplier variations and gives the background constraint values as well. This version still requires the translated-action comparison, admissible symmetry tests with variable endpoint data, a compatible field representation and the P8 and P9 inputs. Neither version proves existence of ambient motions.
 
 ### Localized reduction
 
@@ -252,6 +260,8 @@ The following modules construct the physical field coordinates and identify whic
 | [BathProjection](../../FormalizingStuff/CaldeiraLeggettGravity/BathProjection.lean), [ProjectedReduction](../../FormalizingStuff/CaldeiraLeggettGravity/ProjectedReduction.lean) | Even metric lifts, dual bath bases, exact chart image and one-form with the metric Gram matrix | Projector and time-reversal laws discharged in the application below |
 | [ADMSpinReduction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSpinReduction.lean) | `spin_reduction` constructs both `Realized` conclusions and applies the canonical reduction in each spin | Commuting linear symmetries, regulated tests, P6 momentum variation, P8 and P9 |
 | [ADMUnrestricted](../../FormalizingStuff/CaldeiraLeggettGravity/ADMUnrestricted.lean), [ADMDirichlet](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean) | Fixed-endpoint first variations, removal of multiplier terms and both reductions for the unrestricted quadratic integrand | Stationarity on a pulse and normalized translated-action test, plus symmetry, P8 and P9 inputs |
+| [ADMConstantChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstantChart.lean), [ADMGramChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMGramChart.lean) | Unsplit chart, Gram inverse, metric reconstruction and (111) for every realization | Linearized constraints, symmetry, stability and realized chart supplied by the endpoint application |
+| [ADMEndpointLangevin](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean), [ADMCellTests](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCellTests.lean) | Both projected equations and a sufficient set of normalized cell tests | Physical identification of the tests and existence of ambient solutions |
 
 **Resume with the physical translation law.** For $f(t)=(t-a)(b-t)$, the displacement $f^2$ and its velocity vanish at both ends. The action test compares a canonical variation proportional to $(f^2)'$ with its spatial translation. Lean extracts the shift constraint using the positive integral of the squared velocity. The [dependency ledger](Dependencies.md) records the remaining pullback, boundary and admissibility questions.
 
@@ -266,7 +276,7 @@ The following modules construct the physical field coordinates and identify whic
 | Common homogeneous and paired ADM Hessian, regulated rotational symmetry on momentum rays, and homogeneous P9 in matching coordinates | Nonzero full determinant polynomial and a.e. invertibility of the longitudinal block used by `Chart.auxiliaryK` | Connect the original corrected kinetic hypotheses to the explicit spin-block tests and physical symmetry laws |
 | Compatible momentum projector, metric and bath layout tests and preceding determinant results | Trace and TT momentum coordinates, stationary frame, retained nondegeneracy and reversal | Establish the full jet representation, canonical bath embedding and signed one-form test |
 | Real Schwartz fields, localized (26), analytic identities, physical polynomial symbols and static field symmetry | Positivity on the full fixed-velocity space and reduction for compatible charts almost everywhere | Differentiate through the cell limit, prove the Fourier identities and identify the gauge-fixed field embedding |
-| Smooth projected Hamiltonian solution and canonical two-form | All fields of `MotionAt` and the Langevin equation | Derive the projected solutions and constraints from field evolution |
+| Smooth projected Hamiltonian solution and canonical two-form | All fields of `MotionAt` and the Langevin equation | Construct ambient solutions and justify localized projection from field evolution |
 
 ### Main checked implication
 
@@ -330,6 +340,7 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 | (49)–(52), Appendix B | Tensor character projector, orthogonality, quadratic split and momentum frames | [TensorSpin](../../FormalizingStuff/CaldeiraLeggettGravity/TensorSpin.lean), [TensorProjector](../../FormalizingStuff/CaldeiraLeggettGravity/TensorProjector.lean), [ADMProjectors](../../FormalizingStuff/CaldeiraLeggettGravity/ADMProjectors.lean), [ADMSectors](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSectors.lean) |
 | (87)–(107), Appendix B | Dual canonical coordinates, spin-adapted metric lifts and both spin reductions | [BathProjection](../../FormalizingStuff/CaldeiraLeggettGravity/BathProjection.lean), [ProjectedReduction](../../FormalizingStuff/CaldeiraLeggettGravity/ProjectedReduction.lean), [ADMSpinReduction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMSpinReduction.lean) |
 | (9), (41)–(42), (52) | Fixed-endpoint action tests and unrestricted homogeneous reduction | [ADMUnrestricted](../../FormalizingStuff/CaldeiraLeggettGravity/ADMUnrestricted.lean), [ADMDirichlet](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean) |
+| (9), (26), (35), (42), (111) | From homogeneous action tests to the projected law in both spin charts | [ADMConstantChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMConstantChart.lean), [ADMGramChart](../../FormalizingStuff/CaldeiraLeggettGravity/ADMGramChart.lean), [ADMEndpointLangevin](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean), [ADMCellTests](../../FormalizingStuff/CaldeiraLeggettGravity/ADMCellTests.lean) |
 | (16), (21)–(23), (36)–(44), App. A | Centering, Schwartz bounds, flux decay, exhaustion and integrated jet splitting | [Cell](../../FormalizingStuff/CaldeiraLeggettGravity/Cell.lean), [Decay](../../FormalizingStuff/CaldeiraLeggettGravity/Decay.lean) |
 | (46)–(52), (61)–(65), (89), App. B | Polarization, projector orthogonality consequences, symmetry averaging and point transformations | [Symmetry](../../FormalizingStuff/CaldeiraLeggettGravity/Symmetry.lean), [PointTransform](../../FormalizingStuff/CaldeiraLeggettGravity/PointTransform.lean) |
 | (54)–(57), note 9, (C4)–(C11) | Real Fourier coordinates, paired products, localization and derivative symbols | [Fourier](../../FormalizingStuff/CaldeiraLeggettGravity/Fourier.lean) |
@@ -355,7 +366,7 @@ Use `import FormalizingStuff` and `open FormalizingStuff.CaldeiraLeggettGravity`
 
 ## 4. Verification
 
-Lean and Mathlib are pinned to 4.36.0. The full build at `a0854f8` passed (6,868 jobs), and the axiom audit checked 2,132 declarations in 82 gravity modules. Kernel replay passed for `CanonicalShear`, `ProjectedDynamics`, `HomogeneousCells`, `HomogeneousADM`, `SpinFrame` and the updated root.
+Lean and Mathlib are pinned to 4.36.0. At `1a85037` the build passed all 6,876 jobs and the audit checked 2,215 declarations in 86 gravity modules. Kernel replay passed for the eight changed gravity modules and the updated root. [Audit.lean](Audit.lean) also checks that all 49 parameters, instance arguments and hypotheses of `endpoint_langevin` match `endpoint_reduction`.
 
 At `af17433`, Lean compiled `ADMSpatial`, `FourierMeasure`, `PairedParseval`, `ADMFourier` and the updated root. All five passed `LeanChecker.replayFromImports`. The project audit passed for 1,930 declarations in 77 gravity modules. The gravity source scan found no placeholders or custom axioms. Earlier checkpoints are recorded below.
 
