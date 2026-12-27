@@ -57,3 +57,6 @@ public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslatedBackground
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMCharge
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMRigidGenerator
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationAction
+public import FormalizingStuff.CaldeiraLeggettGravity.ShortLoop
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMCanonicalFlow
+public import FormalizingStuff.CaldeiraLeggettGravity.LocalControl
