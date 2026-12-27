@@ -52,3 +52,5 @@ public import FormalizingStuff.CaldeiraLeggettGravity.ADMConstantChart
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMGramChart
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMEndpointLangevin
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMCellTests
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationGeometry
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslatedBackground
