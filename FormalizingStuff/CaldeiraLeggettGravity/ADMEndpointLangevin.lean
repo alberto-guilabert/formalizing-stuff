@@ -1,6 +1,8 @@
 module
 
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMGramChart
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslatedBackground
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMRigidGenerator
 import Mathlib.Tactic.Linarith
 
 /-! # The homogeneous Langevin equations from the endpoint action tests -/
@@ -55,6 +57,60 @@ variable {G : Type} [Group G] [MeasurableSpace G] [MeasurableMul G]
 variable [MeasurableInv G] [IsInvInvariant μ] [DecidableEq B]
 
 include mul onto in
+omit [DecidableEq B] in
+/-- The passage from the bulk split and the two realized frames to the
+projected laws does not depend on how (42) was obtained. -/
+private theorem langevin_of_reduction
+    (cell : ℝ → Set Wave) (vol : ∀ V > 0, volume.real (cell V) = V)
+    {a b : ℝ} (ab : a < b) (bg : ∀ g, ρ g x₀ = x₀)
+    (l : ∀ g y, lapseShift y = 0 → lapseShift (ρ g y) = 0)
+    (inv : ∀ g y v, action D₀ F (cell 1) a b (fun t _ => ρ g (y + t • v)) =
+      action D₀ F (cell 1) a b (fun t _ => y + t • v))
+    (T : State B →ₗ[ℝ] State B) (tx : T x₀ = x₀) (sq : ∀ y, T (T y) = y)
+    (tl : ∀ y, lapseShift y = 0 → lapseShift (T y) = 0)
+    (tm : ∀ y, metric (T y) = metric y)
+    (comm : ∀ g y, T (ρ g y) = ρ g (T y))
+    (rev : ∀ y v, action D₀ F (cell 1) a b (fun t _ => T (y + (a + b - t) • v)) =
+      action D₀ F (cell 1) a b (fun t _ => y + t • v))
+    (p8 : ∀ u v : B → ℝ, u ≠ 0 ∨ v ≠ 0 → ∀ π,
+      Fixed (homogeneous D₀) x₀ (gravity B).toContinuousLinearMap (state 0 0 0 u v) π →
+      ∃ c : ℝ, 0 < c ∧ Tendsto (fun V => V⁻¹ * deriv (deriv (fun r : ℝ =>
+        hamiltonian D₀ F (cell V) (fun _ => x₀ + r • state 0 0 0 u v + gravity B (π r)))) 0)
+          atTop (𝓝 c))
+    (p0 : IsUnit (spinBlock D₀ x₀ spinZero).det) (p2 : IsUnit (spinBlock D₀ x₀ spinTwo).det)
+    (reduction : BulkDecomposition D₀ x₀ (scalarMap μ ρ orbit) (tensorPart μ ρ orbit R rot geom) ∧
+      Realized (homogeneous D₀) x₀ T (scalarMap μ ρ orbit) (cartesian.read.comp spinZero) ∧
+      Realized (homogeneous D₀) x₀ T (tensorPart μ ρ orbit R rot geom)
+        (cartesian.read.comp spinTwo)) :
+    BulkDecomposition D₀ x₀ (scalarMap μ ρ orbit) (tensorPart μ ρ orbit R rot geom) ∧
+    (∀ y k, (D₀).first (constantJet d x₀) (constantJet d y) k = 0) ∧
+    SpinLangevin μ (homogeneous D₀) x₀ T (scalarMap μ ρ orbit) (cartesian.read.comp spinZero) ∧
+    SpinLangevin μ (homogeneous D₀) x₀ T (tensorPart μ ρ orbit R rot geom)
+      (cartesian.read.comp spinTwo) := by
+  obtain ⟨bulk,scalar,tensor⟩ := reduction
+  have zero := BulkDecomposition.first H smooth bulk
+  have hs : volume.real (cell 1) ≠ 0 := by rw [vol 1 one_pos]; exact one_ne_zero
+  let Z := spinFrames μ ρ mul orbit R rot onto geom D₀ F (cell 1) ab hs x₀ bg inv l
+  have stable := lift_stability D₀ x₀ (geometry B) F cell vol p8
+  have p9 : Z.P9 :=
+    (spinFrames_P9 μ ρ mul orbit R rot onto geom D₀ F (cell 1) ab hs x₀ bg inv l).mpr ⟨p0,p2⟩
+  have sym := time_affine D₀ F (cell 1) a b T hs rev
+  have affine (g) := rotation_affine D₀ F (cell 1) a b (ρ g).toLinearEquiv.toLinearMap hs (inv g)
+  have z0 : (Z.spin false).proj = ⇑(scalarMap μ ρ orbit) := by
+    funext y
+    change (∫ g, (1 : ℝ) • ρ g y ∂μ) = ∫ g, ρ g y ∂μ
+    simp
+  have twice : ∀ y, (Z.spin false).proj ((Z.spin false).proj y) = (Z.spin false).proj y := by
+    rw [z0]
+    exact scalar_twice μ ρ mul orbit
+  refine ⟨bulk,zero,?_,?_⟩
+  · rw [← z0] at scalar ⊢
+    exact spin_langevin H smooth Z false (cartesian.read.comp spinZero) rfl scalar zero stable p9
+      twice l tl tm comm ⟨a,b,ab,affine⟩ ab sym tx sq
+  · exact spin_langevin H smooth Z true (cartesian.read.comp spinTwo) rfl tensor zero stable p9
+      (tensor_twice μ ρ mul orbit R rot onto geom) l tl tm comm ⟨a,b,ab,affine⟩ ab sym tx sq
+
+include mul onto in
 /-- Under exactly the regulated hypotheses of `endpoint_reduction`, both
 retained spins satisfy (111) along every existing ambient motion. In each
 spin the canonical and Gram charts recover the same metric. The motion
@@ -89,28 +145,52 @@ theorem endpoint_langevin
     SpinLangevin μ (homogeneous D₀) x₀ T (scalarMap μ ρ orbit) (cartesian.read.comp spinZero) ∧
     SpinLangevin μ (homogeneous D₀) x₀ T (tensorPart μ ρ orbit R rot geom)
       (cartesian.read.comp spinTwo) := by
-  obtain ⟨bulk,scalar,tensor⟩ := endpoint_reduction H smooth F q p μ ρ mul orbit R rot onto geom
+  apply langevin_of_reduction H smooth F q p μ ρ mul orbit R rot onto geom
+    cell vol ab bg l inv T tx sq tl tm comm rev p8 p0 p2
+  exact endpoint_reduction H smooth F q p μ ρ mul orbit R rot onto geom
     cell vol ab bg l inv T tx sq tl tm comm rev stationary pull p8 p0 p2
-  have zero := BulkDecomposition.first H smooth bulk
-  have hs : volume.real (cell 1) ≠ 0 := by rw [vol 1 one_pos]; exact one_ne_zero
-  let Z := spinFrames μ ρ mul orbit R rot onto geom D₀ F (cell 1) ab hs x₀ bg inv l
-  have stable := lift_stability D₀ x₀ (geometry B) F cell vol p8
-  have p9 : Z.P9 :=
-    (spinFrames_P9 μ ρ mul orbit R rot onto geom D₀ F (cell 1) ab hs x₀ bg inv l).mpr ⟨p0,p2⟩
-  have sym := time_affine D₀ F (cell 1) a b T hs rev
-  have affine (g) := rotation_affine D₀ F (cell 1) a b (ρ g).toLinearEquiv.toLinearMap hs (inv g)
-  have z0 : (Z.spin false).proj = ⇑(scalarMap μ ρ orbit) := by
-    funext y
-    change (∫ g, (1 : ℝ) • ρ g y ∂μ) = ∫ g, ρ g y ∂μ
-    simp
-  have twice : ∀ y, (Z.spin false).proj ((Z.spin false).proj y) = (Z.spin false).proj y := by
-    rw [z0]
-    exact scalar_twice μ ρ mul orbit
-  refine ⟨bulk,zero,?_,?_⟩
-  · rw [← z0] at scalar ⊢
-    exact spin_langevin H smooth Z false (cartesian.read.comp spinZero) rfl scalar zero stable p9
-      twice l tl tm comm ⟨a,b,ab,affine⟩ ab sym tx sq
-  · exact spin_langevin H smooth Z true (cartesian.read.comp spinTwo) rfl tensor zero stable p9
-      (tensor_twice μ ρ mul orbit R rot onto geom) l tl tm comm ⟨a,b,ab,affine⟩ ab sym tx sq
+
+include mul onto in
+/-- A background-only route to the two laws. P6 is used through the
+canonical equation at (13). For the shift rows one may use the rigid
+generator cited at (42) on compact tests, or covariance of the background
+solution under three endpoint-fixing translations with the stated lift.
+The rotation and reversal tests still allow variable endpoint data. -/
+theorem langevin_of_background
+    (cell : ℝ → Set Wave) (vol : ∀ V > 0, volume.real (cell V) = V)
+    {a b : ℝ} (ab : a < b) (bg : ∀ g, ρ g x₀ = x₀)
+    (l : ∀ g y, lapseShift y = 0 → lapseShift (ρ g y) = 0)
+    (inv : ∀ g y v, action D₀ F (cell 1) a b (fun t _ => ρ g (y + t • v)) =
+      action D₀ F (cell 1) a b (fun t _ => y + t • v))
+    (T : State B →ₗ[ℝ] State B) (tx : T x₀ = x₀) (sq : ∀ y, T (T y) = y)
+    (tl : ∀ y, lapseShift y = 0 → lapseShift (T y) = 0)
+    (tm : ∀ y, metric (T y) = metric y)
+    (comm : ∀ g y, T (ρ g y) = ρ g (T y))
+    (rev : ∀ y v, action D₀ F (cell 1) a b (fun t _ => T (y + (a + b - t) • v)) =
+      action D₀ F (cell 1) a b (fun t _ => y + t • v))
+    (sol : CanonicalSolution H smooth a b (fun _ => x₀))
+    (translations : RigidGenerator H x₀ ∨ TranslatedBackground q p H smooth a b)
+    (p8 : ∀ u v : B → ℝ, u ≠ 0 ∨ v ≠ 0 → ∀ π,
+      Fixed (homogeneous D₀) x₀ (gravity B).toContinuousLinearMap (state 0 0 0 u v) π →
+      ∃ c : ℝ, 0 < c ∧ Tendsto (fun V => V⁻¹ * deriv (deriv (fun r : ℝ =>
+        hamiltonian D₀ F (cell V) (fun _ => x₀ + r • state 0 0 0 u v + gravity B (π r)))) 0)
+          atTop (𝓝 c))
+    (p0 : IsUnit (spinBlock D₀ x₀ spinZero).det) (p2 : IsUnit (spinBlock D₀ x₀ spinTwo).det) :
+    BulkDecomposition D₀ x₀ (scalarMap μ ρ orbit) (tensorPart μ ρ orbit R rot geom) ∧
+    (∀ y k, (D₀).first (constantJet d x₀) (constantJet d y) k = 0) ∧
+    SpinLangevin μ (homogeneous D₀) x₀ T (scalarMap μ ρ orbit) (cartesian.read.comp spinZero) ∧
+    SpinLangevin μ (homogeneous D₀) x₀ T (tensorPart μ ρ orbit R rot geom)
+      (cartesian.read.comp spinTwo) := by
+  apply langevin_of_reduction H smooth F q p μ ρ mul orbit R rot onto geom
+    cell vol ab bg l inv T tx sq tl tm comm rev p8 p0 p2
+  apply unrestricted_reduction μ ρ mul orbit R rot onto geom H smooth q p F cell vol ab
+    bg l inv T tx sq tl tm comm rev (static_of_solution q p H smooth ab sol) _ p8 p0 p2
+  left
+  intro k u
+  have row : euler (H k.succ) (fun _ => x₀) 0 u = 0 := by
+    rcases translations with gen | cov
+    · exact momentum_of_rigid_generator x₀ H smooth gen k u
+    · exact momentum_of_translated_background q p H smooth ab sol cov k u
+  simp [translation, row]
 
 end FormalizingStuff.CaldeiraLeggettGravity.ADMField
