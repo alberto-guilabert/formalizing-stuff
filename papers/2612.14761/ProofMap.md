@@ -19,8 +19,9 @@ flowchart TD
     BT["Canonical bath complement and its time-reversal involution"]
     HI["Even metric lifts and dual canonical bath charts on both spin ranges"]
     HS["Fixed-endpoint stationarity and normalized translation test"]
-    HT["Pointwise field equations and local translation covariance at the background"]
-    HR["Homogeneous flow and weak generator on compact tests"]
+    GP["Local action on ADM histories and fixed-cylinder equivalence"]
+    HT["Stationarity and covariance of the field equations at the background"]
+    HGn["Homogeneous flow and weak generator on compact tests"]
     HM["Canonical background equation and lapse and shift cancellation"]
     HP["P6 momentum variation and P8 on unshifted bath rays"]
     HJ["Joint homogeneous canonical reduction at fixed lapse and shift"]
@@ -59,9 +60,10 @@ flowchart TD
     M0 --> HA
     H -.->|Justify P2 pullback and P6 pulse| HS
     HS -->|trial_derivative and dirichlet_constraints| HM
-    H -.->|Identify P6 and the action of translations under P2 and P4| HT
-    HT -->|rigid_generator_of_covariance| HR
-    HR -->|momentum_of_rigid_generator| HM
+    H -.->|Verify canonical lift and geometric density for P2 and P4| GP
+    GP -->|cylinder_translation and field_translation with P6| HT
+    HT -->|rigid_generator_of_covariance| HGn
+    HGn -->|momentum_of_rigid_generator| HM
     C0 --> HM
     H -.->|Identify physical variations| HP
     H -.->|Instantiate rotations| HG
@@ -101,7 +103,7 @@ flowchart TD
     HR -->|Realizes.gram and metric_readout| HY["Gram and dual metric readouts"]
     HZ --> HL["Both homogeneous projected equations (111)"]
     HY -->|endpoint_langevin| HL
-    H -.->|Construct the linearized motion| AM["Homogeneous ambient motion"]
+    HZ -->|ambient_exists| AM["Global homogeneous linearized motion"]
     AM -->|Projection modulo null directions| HL
     HL --> L
     SC --> LC
@@ -122,8 +124,8 @@ flowchart TD
 
     classDef checked stroke:#2da44e,stroke-width:2px;
     classDef pending stroke:#bf8700,stroke-width:2px,stroke-dasharray:5 3;
-    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L,J,C0,M0,RI,BT,HM,HJ,HA,HI,HU,HR,HZ,HY,HL checked;
-    class H,SY,P9T,HS,HP,HG,LI,PI,D,AM,M,F,Q,T,V pending;
+    class A,Z,FK,AR,PR,SC,HC,LC,B,C,L,J,C0,M0,RI,BT,HM,HJ,HA,HI,HU,HR,HZ,HY,HL,HT,HGn,AM checked;
+    class H,SY,P9T,HS,HP,HG,GP,LI,PI,D,M,F,Q,T,V pending;
 ```
 
 **Legend.** Green marks conditional results in the audited snapshot. Amber marks unresolved inputs or downstream links. Solid arrows show verified implications with the indicated inputs. Dashed arrows mark open derivations or additional premises. Read incoming prerequisites together. The spin-2 test enters the longitudinal proof through the common zero mode. The full determinant additionally uses the trace test. The retained kinetic matrix is tested after stationary elimination. Measurable selection of frames remains open.

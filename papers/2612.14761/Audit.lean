@@ -78,3 +78,21 @@ run_cmd do
       newType.appArg!.appArg! == oldType do
     throwError "The translation route changed the background Langevin conclusions"
   logInfo m!"All {checked} shared parameters and the background Langevin conclusions match."
+
+/- Check that the fixed-cylinder theorem has no direct input of the
+intermediate canonical or translation results or of an ambient motion. -/
+open FormalizingStuff.CaldeiraLeggettGravity in
+open FormalizingStuff.CaldeiraLeggettGravity.ADMField in
+run_cmd do
+  let mut ty := (← getConstInfo ``homogeneous_of_fixed_cylinder).type
+  let excluded := [``TranslationLift, ``TranslationCovariance, ``LocalTranslatedBackground,
+    ``RigidGenerator, ``CanonicalSolution, ``RelativeInvariance, ``ADMComparison,
+    ``spinBlock, ``AmbientMotion, ``SpinLangevin, ``HomogeneousLaws]
+  while ty.isForall do
+    for name in excluded do
+      if (ty.bindingDomain!.find? (·.isConstOf name)).isSome then
+        throwError "Unexpected input {name} at {ty.bindingName!}"
+    ty := ty.bindingBody!
+  unless ty.isAppOf ``HomogeneousLaws do
+    throwError "Expected the full homogeneous conclusions"
+  logInfo "Checked the fixed-cylinder theorem's direct inputs and conclusion."

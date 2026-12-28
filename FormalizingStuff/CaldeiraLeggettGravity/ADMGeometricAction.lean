@@ -47,7 +47,7 @@ action on the transformed regions as well as on cylinders. -/
 theorem relative_of_exact_action (p2 : GeometricInvariance P S a b cell)
     (p4 : ∀ Ω Y, S Ω Y = regionAction D F a b Ω Y) :
     RelativeInvariance D F a b cell P := by
-  intro e de ends y w hy hw _ _
+  intro e de ends _ y w hy hw _ _
   apply (tendsto_const_nhds (x := (0 : ℝ))).congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with V hV
   have eq (z : ℝ → State B) (hz : ContDiff ℝ ∞ z) :
@@ -101,7 +101,7 @@ def ADMComparison : Prop :=
 theorem relative_of_geometric_action (p2 : GeometricInvariance P S a b cell)
     (p4 : ADMComparison P S D F a b cell surface) (area : BoundarySize surface) :
     RelativeInvariance D F a b cell P := by
-  intro e de ends y w hy hw ha hb
+  intro e de ends _ y w hy hw ha hb
   obtain ⟨E, move⟩ := p4 e de ends
   let i := spatialMove (fun _ => 0)
   have simple : ∀ p : Event, p.1 = a ∨ p.1 = b → ⇑i =ᶠ[𝓝 p] id := by

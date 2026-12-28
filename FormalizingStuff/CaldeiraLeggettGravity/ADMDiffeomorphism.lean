@@ -121,11 +121,12 @@ theorem movedAction_constant (f : ℝ → Wave) (y : ℝ → State B) :
   simp only [hamiltonian_constant, setIntegral_const, vol]
 
 /-- A relative form of P2 in the ADM variables of P4. Compare the two
-actions only on histories with the same endpoint data. The region and
+actions only for spatial translations on histories with the same endpoint data. The region and
 fields transform together, and a subextensive defect is allowed. -/
 def RelativeInvariance (cell : ℝ → Set Wave) (P : SliceAction B) : Prop :=
   ∀ e, SliceDiffeo e →
     (∀ p : Event, p.1 = a ∨ p.1 = b → ⇑e =ᶠ[𝓝 p] id) →
+    (∃ f : ℝ → Wave, ContDiff ℝ ∞ f ∧ e = spatialMove f) →
     ∀ y w : ℝ → State B, ContDiff ℝ ∞ y → ContDiff ℝ ∞ w → y a = w a → y b = w b →
     let defect := fun V (Y : History B) =>
       movedAction D F (cell V) a b e (P.pull e Y) - action D F (cell V) a b Y

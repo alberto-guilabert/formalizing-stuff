@@ -9,6 +9,57 @@ postulate is installed as a Lean axiom.
 
 ## Resume here — homogeneous reduction
 
+**Current theorem.** [`ADMField.homogeneous_of_fixed_cylinder`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMFixedCylinder.lean)
+proves [`HomogeneousLaws`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMHomogeneousTheorem.lean)
+for the linear representation in §IV.A. This includes the weak generator
+at (13), both the values and the first variations of all four constraints,
+fixed-geometry branches and stationarity, the unrestricted quadratic
+split, linearized motion from every initial perturbation, and equation
+(111) in both spin sectors for every such motion. The endpoint charts
+continue to give the same metric in Gram and dual coordinates.
+
+The statement is conditional on the physical interpretations below.
+The paper describes a class of theories. It supplies neither an explicit
+map from general bosonic fields to canonical histories nor a proof that
+this map commutes with the required changes of coordinates.
+
+**Input audit for the fixed-cylinder theorem**
+
+| Paper | Formal input and derivation |
+| --- | --- |
+| P1, P4, P5, M1–M3 | A finite bath index, the ADM one-form and finite spatial jets of (9), twice continuously differentiable constraint densities, $a<b$, and a local flux in volume-divergence form. Only two derivatives are used. The divergence vanishes on spatial constants. |
+| P2, P4, M4 | `GeometricInvariance` transports the action and its spacetime region together. `RigidDensity` specifies spatial covariance of the geometric density. `CylinderADM` identifies that integral with (9) on the **fixed unit cylinder** up to a common function of endpoint data. The local action on canonical histories is explicit in `SliceAction`. See the compatibility conditions below. |
+| P3, P6, M9 | `FieldSymmetries` implements (33), the tensor laws and the commuting involution. The background is fixed and (35) is applied to smooth homogeneous histories. [ADMRotations](../../FormalizingStuff/CaldeiraLeggettGravity/ADMRotations.lean) proves compactness of the actual SO(3), normalizes its Haar measure and proves inversion invariance. [ADMPaperSymmetries](../../FormalizingStuff/CaldeiraLeggettGravity/ADMPaperSymmetries.lean) derives the affine tests and zero-multiplier preservation. |
+| P6, P7 | `FieldEquations` expresses the pointwise bulk equations at (13). Their equivalence with smooth homogeneous fixed-endpoint stationarity is proved. Criticality implies P7 along every regular branch in every positive cell. |
+| P8, P9 | [ADMStabilityTests](../../FormalizingStuff/CaldeiraLeggettGravity/ADMStabilityTests.lean) uses the regulated energy (12). `StableRays` needs (26) along one regular zero-velocity branch per nonzero environmental ray. `branch_independence` proves that every such branch has the same normalized second derivative. `CorrectedKinetic` reads each symmetric matrix in (87) on pure momentum rays, allowing a change of basis. Polarization transfers invertibility to the two spin blocks. `physical_branch` proves existence separately from P8 using P9 on the full momentum space. |
+| M5–M8 | The theorem concerns the homogeneous linearized system. [ADMAmbientFlow](../../FormalizingStuff/CaldeiraLeggettGravity/ADMAmbientFlow.lean) inverts the canonical pairing after (42) and exponentiates the resulting operator, keeping the initial multipliers constant. Only cell volume is needed on this route. No asymptotics of localized remainders or construction of nonlinear solution families is used. |
+
+**How the translation step works**
+
+1. [ADMFirstVariation](../../FormalizingStuff/CaldeiraLeggettGravity/ADMFirstVariation.lean)
+   subtracts the total derivative of the kinetic pairing before taking
+   the parameter derivative. The endpoint term is constant along the
+   family. Compactly supported time tests and continuity recover the
+   pointwise equations, including the multiplier constraints.
+2. [ADMDiffeomorphism](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDiffeomorphism.lean)
+   restricts a foliation-preserving spacetime action to translations.
+   Composition and the rigid spatial law preserve homogeneity. The
+   inverse displacement cancels the transformation on arbitrary histories.
+3. [ADMFixedCylinder](../../FormalizingStuff/CaldeiraLeggettGravity/ADMFixedCylinder.lean)
+   proves the geometric density spatially constant on these histories.
+   Every translated slice of the cylinder has its original volume.
+   Thus the ADM comparison is needed only on the fixed unit cylinder.
+   Endpoint terms cancel and volume scaling gives relative invariance.
+4. [ADMActionCovariance](../../FormalizingStuff/CaldeiraLeggettGravity/ADMActionCovariance.lean)
+   pulls back each smooth variation by the inverse transformation.
+   Stationarity transfers, so the translated field equations follow.
+   The short-translation proof below now applies without assuming
+   `TranslationCovariance` or the generator identity.
+5. [ADMGeometricAction](../../FormalizingStuff/CaldeiraLeggettGravity/ADMGeometricAction.lean)
+   gives a separate route when the comparison is known on moving
+   cylinders with a lateral flux. The M8 area bound makes a uniformly
+   bounded flux density negligible after division by volume.
+
 **Verified endpoint.** [`ADMField.endpoint_langevin`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMEndpointLangevin.lean)
 starts from exactly the hypotheses of [`ADMField.endpoint_reduction`](../../FormalizingStuff/CaldeiraLeggettGravity/ADMDirichlet.lean).
 It retains the bulk split, derives all four linearized constraints and gives
@@ -164,59 +215,43 @@ justifying that neighbourhood identity and the lift of the time-dependent
 translation to the other canonical fields on the trial histories. Neither
 is needed for the rigid-generator route to `langevin_of_background`.
 
-**Checkpoint verification.** The full build passed 6,904 jobs. The audit
-checked 2,378 declarations in 98 gravity modules and matched all 49
-endpoint parameters and hypotheses. It also checked the 47 shared
-parameters and the entire common conclusion of `langevin_of_background`
-and `langevin_of_translation_covariance`. Kernel replay passed for the
-seven new modules listed above and the root import.
+**Checkpoint verification.** The full build passed 6,924 jobs. The audit
+checked 2,629 declarations in 108 gravity modules, matched all 49 endpoint
+parameters and all 47 shared background parameters, and checked that
+the fixed-cylinder theorem has no direct inputs of the intermediate
+translation results, spin blocks, projected laws or ambient motions.
+Kernel replay passed for the eleven changed gravity modules and root.
 
-**Remaining inputs and next steps, in dependency order**
+**Compatibility conditions and remaining work**
 
-1. For the new route, realize `TranslationLift` in the physical canonical
-   variables. Rigid spatial pullback, composition on (13) and locality
-   in time are explicit inputs. Establish `TranslationCovariance` from
-   P2 and P4 for the chosen ADM formulation, including preservation
-   of the bulk field equations, metric pullback and nonnegative lapse.
-   The paper cites the generator law directly. It remains an alternative
-   input when this local action has not been justified.
-2. Identify P6 at (13) with `FieldEquations` for the density of (9).
-   The restriction to homogeneous canonical equations is proved. Deriving
-   the pointwise equations from the physical variational principle,
-   including the treatment of the surface terms, remains open. For the
-   original endpoint route, instantiate P6 on the canonical variations $r f(t)u$, where
-   $f(t)=(t-a)(b-t)$, with zero variation of the multipliers. The
-   translation test uses $z=f^2$ and canonical variation $r z'(t)u$.
-   Both the displacement and its velocity vanish at the endpoints.
-   `trial_derivative` differentiates the regulated action, and
-   `dirichlet_constraints` isolates the shift rows using
-   $\int_a^b (z')^2\,dt>0$. Justify stationarity of the unit-lapse action from the field
-   equations on these admissible variations.
-3. Identify the finite canonical field and smooth finite-jet densities,
-   volume-divergence form of (11), and cells of volume $V>0$. Supply a
-   compact group covering SO(3), a normalized left- and inversion-invariant
-   measure, and a linear field action with continuous orbits. Check the
-   group law, background invariance, tensor metric law, preservation of
-   zero multiplier variations and commutation with the linear involutive
-   time reversal. The rotation and reversal tests still require exact
-   (35) on a unit cell for affine paths over a positive time interval
-   **with varying endpoint data**. Equality modulo endpoint terms on
-   one Dirichlet class alone does not justify the signed one-form law.
-   Alternatively, prove the normalized smooth-history tests on the
-   physical cells. A surface representation of the defect with bounded
-   density and the M8 area bound suffices by `CellFamily.invariant_of_flux`.
-4. Identify (24)–(26) and the corrected coefficients after (87) with
-   P8 on nonzero unshifted bath rays and local $C^1$ fixed-velocity
-   branches through zero, and P9 on `spinBlock D x spinZero` and
-   `spinBlock D x spinTwo`. Branch existence follows from the full
-   momentum inverse function theorem. The physical admissibility and
-   normalization of the tests remain to be shown.
-5. Construct admissible twice differentiable homogeneous ambient motions
-   from the field evolution and justify their linearized variational law.
-   The inherited constraints, the canonical two-form after exchange and
-   the passage to projected solutions are now proved for such motions.
-   The general field expansion and localized analytic interface remain
-   separate obligations.
+1. The main open point in P2/P4 is the action of spacetime coordinate
+   changes on the chosen ADM histories. `SliceAction` assumes composition,
+   ordinary rigid translation of the fields, locality under equality
+   of diffeomorphism germs, preservation of smooth families at the
+   spatial origin, and the geometric metric law on constant states
+   with nonnegative lapse. These laws need justification for the
+   physical canonical variables. In particular P1 about the density
+   alone does not establish locality of the canonical lift. The theorem
+   uses a global action and smooth extensions in time. A formulation
+   defined only on a local chart may need a corresponding restriction.
+2. Identify the geometric action as the integral of a rigidly covariant
+   density on these histories. Verify its P2 transformation law for
+   changes fixing the time endpoints and the ADM identity on smooth
+   homogeneous histories on the unit cylinder. The latter is an
+   **off-shell** identification, up to temporal endpoint terms. An
+   equivalence only on solutions does not supply this hypothesis.
+   An alternative is the moving-region comparison with controlled lateral
+   flux. Neither comparison is inferred from the metric alone.
+3. For the linear M9 case, (35) is used across **varying endpoint data**
+   for rotations and reversal. A symmetry only up to endpoint terms on
+   one Dirichlet class still leaves a gap. The alternative nonlinear
+   representation in Appendix B.2 is outside this theorem.
+4. For a particular theory, identify the admissible fixed-geometry rays
+   and the corrected matrices with the energy of (12) in the chosen
+   canonical variables. Positivity and kinetic invertibility themselves
+   are the physical hypotheses P8 and P9. The homogeneous linear flow
+   does not establish nonlinear integrability of every perturbation or
+   the general homogeneous/localized limit of (28)–(40).
 
 ## Physical and mathematical inputs
 
@@ -413,15 +448,15 @@ proves that `waveMap` sends frequency $ξ$ to $2πξ$ with Jacobian $(2π)^{-3}$
 * `Solution.law` tests the ambient linearized equation against all
   variations. The homogeneous case follows from `AmbientMotion` by
   `projectSolutionWith` and the proved chart coverage. The localized
-  projection and existence of ambient solutions remain open.
+  projection and existence of localized ambient solutions remain open.
 
 ## Missing links specific to this paper
 
 | Location | What remains to be proved or constructed |
 | --- | --- |
 | §§I–III, (1)–(31) | Instantiate the pointwise density with the fields and spatial derivatives, including the metric and environmental canonical potential. Identify the regulated bulk integral and boundary terms on admissible histories, derive the first-variation and boundary limits (28)–(31) including temporal endpoints, and justify the homogeneous volume scaling and localized differentiations. |
-| §IV.B, Appendix A | Instantiate the finite monomial expansion with those densities. Apply `spatialJet_average` to the physical Schwartz families, prove that the averages commute with time derivatives and check the decay and area hypotheses for each boundary flux. Derive the physical translation and background stationarity tests for (42) as described above. The convergence proof uses exhaustion, without the sharp tail rate in (A7). |
-| §IV.A,C,D, Appendix B | Justify the regulated affine tests and instantiate the homogeneous rotation action and measure. The two retained homogeneous charts now follow by projection. For localized fields construct the canonical bath subspace, prove the helicity character identities and verify the little-group action on the paired jet insertion. Treat (B13)–(B15) for the alternative group hypotheses. Use the checked paired Plancherel formula to derive the complete half-space action and the integrated static test. |
+| §IV.B, Appendix A | Instantiate the finite monomial expansion with those densities. Apply `spatialJet_average` to the physical Schwartz families, prove that the averages commute with time derivatives and check the decay and area hypotheses for each boundary flux. Verify the physical lift and action comparison in the fixed-cylinder theorem. The convergence proof uses exhaustion, without the sharp tail rate in (A7). |
+| §IV.A,C,D, Appendix B | Verify the scope of (35) and the linear field action. The SO(3) measure and affine tests follow. The two retained homogeneous charts now follow by projection. For localized fields construct the canonical bath subspace, prove the helicity character identities and verify the little-group action on the paired jet insertion. Treat (B13)–(B15) for the alternative group hypotheses. Use the checked paired Plancherel formula to derive the complete half-space action and the integrated static test. |
 | §V, Appendix C | Supply the full Poisson-gauge map, the Einstein–Hilbert expansion through (79), the spin and TT bases and the derivative identifications in (C1)–(C11). Check which momentum variables are held fixed in each derivative. Construct the measure and direct integral in (73)–(74). |
 | §VI.C, footnote 11 | `ADMField.localized` uses the concrete momentum, bath and full polynomial symbols. Use the checked Schwartz jet identities and identify the corrected homogeneous P9 tests. Construct the real-field branch and prove the limit and pairing statements of `LocalModel.Analysis`. Construct the canonical metric and bath layout and verify its symmetry and inclusion tests. Prove measurability of the oscillator bases for direct integration. |
 | Appendix D | Supply the differentiable action of spatial linear maps on the complete background, covariance of the static field equations, their derivative blocks and the right inverse of the coordinate map on symmetric tensors. If external data are prescribed as in (D3), covariance may fail. The theorem does not infer cancellation in that setting. |

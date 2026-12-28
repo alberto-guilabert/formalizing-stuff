@@ -59,7 +59,7 @@ theorem relative_translation (inv : RelativeInvariance D F a b cell P)
     filter_upwards [(ends _ ht).comp_tendsto (continuous_fst.tendsto p)] with u hu
     change f u.1 = 0 at hu
     simp [spatialMove, hu]
-  have lim := inv _ (spatialMove_smooth df) fix y w hy hw ha hb
+  have lim := inv _ (spatialMove_smooth df) fix ⟨f,df,rfl⟩ y w hy hw ha hb
   have zero : Tendsto (fun _ : ℝ =>
       (timeAction D a b (moved P f y) - timeAction D a b y) -
       (timeAction D a b (moved P f w) - timeAction D a b w)) atTop (𝓝 0) := by
