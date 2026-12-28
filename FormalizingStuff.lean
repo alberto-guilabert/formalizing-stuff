@@ -65,3 +65,5 @@ public import FormalizingStuff.CaldeiraLeggettGravity.ADMFieldEquations
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationOrbit
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMTranslationLangevin
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMFirstVariation
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMDiffeomorphism
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMActionCovariance
