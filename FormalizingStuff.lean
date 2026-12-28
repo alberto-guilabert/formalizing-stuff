@@ -70,3 +70,6 @@ public import FormalizingStuff.CaldeiraLeggettGravity.ADMActionCovariance
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMGeometricAction
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMStabilityTests
 public import FormalizingStuff.CaldeiraLeggettGravity.ADMAmbientFlow
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMRotations
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMPaperSymmetries
+public import FormalizingStuff.CaldeiraLeggettGravity.ADMHomogeneousTheorem
