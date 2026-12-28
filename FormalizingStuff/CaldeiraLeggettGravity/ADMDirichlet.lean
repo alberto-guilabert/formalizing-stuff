@@ -16,7 +16,7 @@ open Matrix MeasureTheory Set Filter Topology
 namespace FormalizingStuff.CaldeiraLeggettGravity.ADMField
 open FourierStability Variation
 
-private theorem differentiate {a b : ℝ} (ab : a < b) (f : ℝ → ℝ → ℝ)
+theorem differentiate_interval_action {a b : ℝ} (ab : a < b) (f : ℝ → ℝ → ℝ)
     (df : ContDiff ℝ 1 f.uncurry) (g : ℝ → ℝ) (hg : Continuous g)
     (h : ∀ t, HasDerivAt (fun r => f r t) (g t) 0) :
     HasDerivAt (fun r => ∫ t in a..b, f r t) (∫ t in a..b, g t) 0 := by
@@ -134,7 +134,7 @@ theorem trial_derivative {f w : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (hw : ContD
     have cw := hw.continuous
     unfold g
     fun_prop
-  have de := (differentiate ab K hk g cg dg).const_mul (volume.real s)
+  have de := (differentiate_interval_action ab K hk g cg dg).const_mul (volume.real s)
   have df : (∫ t in a..b, deriv f t) = 0 := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun t _ => (hf.differentiable (by norm_num) t).hasDerivAt) (f'.intervalIntegrable a b),
